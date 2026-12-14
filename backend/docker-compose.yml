@@ -1,0 +1,26 @@
+# Local MySQL for development - no MySQL installation required.
+# Usage:  docker compose up -d
+# Settings come from .env (copy .env.example first).
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: library-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${DB_NAME:-library_management}
+      MYSQL_USER: ${DB_USERNAME:-library_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-library_pass}
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - library-mysql-data:/var/lib/mysql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  library-mysql-data:

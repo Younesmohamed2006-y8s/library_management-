@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Library Management System - Books">
+    <title>Books | LibraryMS</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- ============ Sidebar Navigation ============ -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <span class="brand-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+            </span>
+            <span class="brand-text">LibraryMS</span>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Main navigation">
+            <p class="nav-section-label">Menu</p>
+            <a href="index.html" class="nav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+                <span>Dashboard</span>
+            </a>
+            <a href="books.html" class="nav-link active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+                <span>Books</span>
+            </a>
+            <a href="members.html" class="nav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                <span>Members</span>
+            </a>
+            <a href="borrowing.html" class="nav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                <span>Borrowings</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="footer-dot" aria-hidden="true"></span>
+            <span>Backend API v1</span>
+        </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" hidden></div>
+
+    <!-- ============ Main Content ============ -->
+    <div class="main">
+        <header class="topbar">
+            <button class="icon-btn menu-toggle" id="menuToggle" type="button"
+                    aria-label="Toggle navigation menu" aria-expanded="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+            <h1 class="topbar-title">Books</h1>
+            <div class="topbar-meta">
+                <span class="topbar-date" id="topbarDate"></span>
+            </div>
+        </header>
+
+        <main class="page" id="pageContent">
+            <!-- Page header -->
+            <div class="page-header">
+                <div>
+                    <p class="page-eyebrow">Catalogue</p>
+                    <h2 class="page-title">Books management</h2>
+                    <p class="page-subtitle">Search, add, edit and remove books from the catalogue.</p>
+                </div>
+                <div class="page-actions">
+                    <button class="btn btn-primary" id="addBookBtn" type="button">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        Add book
+                    </button>
+                </div>
+            </div>
+
+            <!-- Catalogue summary -->
+            <section class="stats-grid stats-grid--compact" id="bookStats" aria-label="Catalogue statistics">
+                <!-- Filled dynamically by books.js -->
+            </section>
+
+            <!-- Filters -->
+            <section class="card" aria-label="Search and filter books">
+                <div class="filters">
+                    <div class="field field--grow">
+                        <label class="label" for="searchInput">Search</label>
+                        <div class="input-icon-wrap">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input class="input" type="search" id="searchInput"
+                                   placeholder="Search by title, author or ISBN…" autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label class="label" for="categoryFilter">Category</label>
+                        <select class="input input--select" id="categoryFilter">
+                            <option value="">All categories</option>
+                        </select>
+                    </div>
+                    <div class="field field--actions">
+                        <span class="label" aria-hidden="true">&nbsp;</span>
+                        <button class="btn btn-outline" id="clearFiltersBtn" type="button">Clear</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Books table -->
+            <section class="card" aria-labelledby="booksTableTitle">
+                <div class="card-header">
+                    <div>
+                        <h3 class="card-title" id="booksTableTitle">All books</h3>
+                        <p class="card-subtitle" id="booksCount">Loading…</p>
+                    </div>
+                </div>
+
+                <div class="table-wrap" id="booksTableWrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Book</th>
+                                <th scope="col">Author</th>
+                                <th scope="col">Category</th>
+                                <th scope="col">ISBN</th>
+                                <th scope="col" class="num">Available</th>
+                                <th scope="col" class="num">Total</th>
+                                <th scope="col" class="actions-col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="booksTableBody">
+                            <!-- Filled dynamically by books.js -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="table-state" id="booksEmptyState" hidden>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                    <h4 id="emptyStateTitle">No books yet</h4>
+                    <p id="emptyStateText">Get started by adding your first book to the catalogue.</p>
+                    <button class="btn btn-primary" id="emptyStateAction" type="button">Add book</button>
+                </div>
+
+                <nav class="pagination" id="booksPagination" aria-label="Books pagination" hidden>
+                    <button class="page-btn" id="booksPrevBtn" type="button">Previous</button>
+                    <span class="page-info" id="booksPageInfo"></span>
+                    <button class="page-btn" id="booksNextBtn" type="button">Next</button>
+                </nav>
+            </section>
+        </main>
+    </div>
+
+    <!-- ============ Add / Edit book modal ============ -->
+    <div class="modal" id="bookModal" hidden role="dialog" aria-modal="true" aria-labelledby="bookModalTitle">
+        <div class="modal-backdrop" data-close-modal></div>
+        <div class="modal-panel">
+            <div class="modal-header">
+                <div>
+                    <p class="modal-eyebrow">Catalogue</p>
+                    <h3 class="modal-title" id="bookModalTitle">Add book</h3>
+                </div>
+                <button class="icon-btn" type="button" data-close-modal aria-label="Close dialog">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <form class="modal-body form" id="bookForm" novalidate>
+                <input type="hidden" id="bookId">
+
+                <div class="field">
+                    <label class="label" for="bookTitle">Title <span class="req">*</span></label>
+                    <input class="input" type="text" id="bookTitle" name="title" required
+                           placeholder="e.g. Clean Code" maxlength="255">
+                    <small class="field-error" data-error-for="bookTitle"></small>
+                </div>
+
+                <div class="form-row">
+                    <div class="field">
+                        <label class="label" for="bookAuthor">Author <span class="req">*</span></label>
+                        <input class="input" type="text" id="bookAuthor" name="author" required
+                               placeholder="e.g. Robert C. Martin" maxlength="255">
+                        <small class="field-error" data-error-for="bookAuthor"></small>
+                    </div>
+                    <div class="field">
+                        <label class="label" for="bookIsbn">ISBN <span class="req">*</span></label>
+                        <input class="input" type="text" id="bookIsbn" name="isbn" required
+                               placeholder="e.g. 9780132350884" maxlength="20">
+                        <small class="field-error" data-error-for="bookIsbn"></small>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="field">
+                        <label class="label" for="bookCategory">Category</label>
+                        <input class="input" type="text" id="bookCategory" name="category"
+                               placeholder="e.g. Programming" maxlength="100" list="categoryList">
+                        <datalist id="categoryList"></datalist>
+                        <small class="field-error" data-error-for="bookCategory"></small>
+                    </div>
+                    <div class="field">
+                        <label class="label" for="bookPublisher">Publisher</label>
+                        <input class="input" type="text" id="bookPublisher" name="publisher"
+                               placeholder="e.g. Prentice Hall" maxlength="255">
+                        <small class="field-error" data-error-for="bookPublisher"></small>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="field">
+                        <label class="label" for="bookYear">Publication year</label>
+                        <input class="input" type="number" id="bookYear" name="publicationYear"
+                               min="1000" max="2100" placeholder="e.g. 2008">
+                        <small class="field-error" data-error-for="bookYear"></small>
+                    </div>
+                    <div class="field">
+                        <label class="label" for="bookCopies">Total copies <span class="req">*</span></label>
+                        <input class="input" type="number" id="bookCopies" name="totalCopies"
+                               min="1" step="1" required placeholder="e.g. 5">
+                        <small class="field-hint">Available copies are managed automatically by the backend.</small>
+                        <small class="field-error" data-error-for="bookCopies"></small>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="label" for="bookCover">Cover image URL</label>
+                    <input class="input" type="url" id="bookCover" name="coverUrl"
+                           placeholder="https://example.com/cover.jpg">
+                    <small class="field-error" data-error-for="bookCover"></small>
+                </div>
+
+                <div class="field">
+                    <label class="label" for="bookDescription">Description</label>
+                    <textarea class="input input--textarea" id="bookDescription" name="description"
+                              rows="4" placeholder="Short summary of the book…"></textarea>
+                    <small class="field-error" data-error-for="bookDescription"></small>
+                </div>
+            </form>
+
+            <div class="modal-footer">
+                <button class="btn btn-outline" type="button" data-close-modal>Cancel</button>
+                <button class="btn btn-primary" type="submit" form="bookForm" id="bookSubmitBtn">Save book</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ Book details modal ============ -->
+    <div class="modal" id="bookDetailsModal" hidden role="dialog" aria-modal="true" aria-labelledby="bookDetailsTitle">
+        <div class="modal-backdrop" data-close-modal></div>
+        <div class="modal-panel modal-panel--sm">
+            <div class="modal-header">
+                <div>
+                    <p class="modal-eyebrow">Book details</p>
+                    <h3 class="modal-title" id="bookDetailsTitle">—</h3>
+                </div>
+                <button class="icon-btn" type="button" data-close-modal aria-label="Close dialog">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body" id="bookDetailsBody"></div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" type="button" data-close-modal>Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast notifications -->
+    <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Shared scripts -->
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/common.js"></script>
+    <!-- Page script -->
+    <script src="js/books.js"></script>
+</body>
+</html>
