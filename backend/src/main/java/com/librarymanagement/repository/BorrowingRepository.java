@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -31,6 +32,20 @@ public interface BorrowingRepository extends JpaRepository<Borrowing, Long> {
 
     /** A member who still has a book. */
     boolean existsByMemberIdAndReturnDateIsNull(Long memberId);
+
+    /**
+     * Removes a book's loan records (only reachable when none are active).
+     * borrowings.book_id is FK RESTRICT, so the returned history has to go
+     * in the same transaction as the book itself.
+     */
+    @Modifying
+    @Query("DELETE FROM Borrowing b WHERE b.book.id = :bookId")
+    void deleteByBookId(@Param("bookId") Long bookId);
+
+    /** Removes a member's loan records (only reachable when none are active). */
+    @Modifying
+    @Query("DELETE FROM Borrowing b WHERE b.member.id = :memberId")
+    void deleteByMemberId(@Param("memberId") Long memberId);
 
     /**
      * Paginated borrowing search.

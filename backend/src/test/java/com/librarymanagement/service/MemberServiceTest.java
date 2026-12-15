@@ -78,6 +78,18 @@ class MemberServiceTest {
     }
 
     @Test
+    void deleteMember_withReturnedHistory_removesHistoryAndMember() {
+        Member member = new Member("Ahmed Mohamed", "ahmed@example.com", null, null);
+        when(memberRepository.findById(1L)).thenReturn(Optional.of(member));
+        when(borrowingRepository.existsByMemberIdAndReturnDateIsNull(1L)).thenReturn(false);
+
+        memberService.delete(1L);
+
+        verify(borrowingRepository).deleteByMemberId(1L);
+        verify(memberRepository).delete(member);
+    }
+
+    @Test
     void deleteMember_withoutActiveBorrowings_removesMember() {
         Member member = new Member("Ahmed Mohamed", "ahmed@example.com", null, null);
         when(memberRepository.findById(1L)).thenReturn(Optional.of(member));

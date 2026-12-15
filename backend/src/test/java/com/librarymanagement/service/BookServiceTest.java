@@ -133,6 +133,18 @@ class BookServiceTest {
     }
 
     @Test
+    void deleteBook_withReturnedHistory_removesHistoryAndBook() {
+        Book existing = new Book("Title", "Author", "111", null, null, null, 5, null, null);
+        when(bookRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(existing));
+        when(borrowingRepository.existsByBookIdAndReturnDateIsNull(1L)).thenReturn(false);
+
+        bookService.delete(1L);
+
+        verify(borrowingRepository).deleteByBookId(1L);
+        verify(bookRepository).delete(existing);
+    }
+
+    @Test
     void deleteBook_withoutActiveBorrowings_removesBook() {
         Book existing = new Book("Title", "Author", "111", null, null, null, 5, null, null);
         when(bookRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(existing));

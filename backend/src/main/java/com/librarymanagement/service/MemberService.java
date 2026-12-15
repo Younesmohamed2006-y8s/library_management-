@@ -78,6 +78,10 @@ public class MemberService {
                     "Cannot delete member '" + member.getFullName()
                             + "' because they have active borrowings");
         }
+        // Only returned history may remain (active ones are blocked above).
+        // borrowings.member_id is FK RESTRICT, so those records are removed
+        // in this same transaction together with the member.
+        borrowingRepository.deleteByMemberId(id);
         memberRepository.delete(member);
     }
 

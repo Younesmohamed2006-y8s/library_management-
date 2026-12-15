@@ -94,6 +94,10 @@ public class BookService {
                     "Cannot delete book '" + book.getTitle()
                             + "' because it has active borrowings");
         }
+        // Only returned history may remain (active ones are blocked above).
+        // borrowings.book_id is FK RESTRICT, so those records are removed
+        // in this same transaction together with the book.
+        borrowingRepository.deleteByBookId(id);
         bookRepository.delete(book);
     }
 
