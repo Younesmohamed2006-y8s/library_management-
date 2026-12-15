@@ -11,3 +11,6 @@ backend/.env
 # Local database data (if ever created inside the repo)
 *.mv.db
 *.trace.db
+
+# bundled tooling (downloaded on setup)
+tools/apache-maven-3.9.9/
