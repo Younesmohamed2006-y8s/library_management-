@@ -18,7 +18,7 @@ export class ToastService {
     this.show(text, 'error');
   }
 
-  show(text: string, type: ToastMessage['type']): void {
+  private show(text: string, type: ToastMessage['type']): void {
     this.message.set({ text, type });
     if (this.timer) {
       clearTimeout(this.timer);

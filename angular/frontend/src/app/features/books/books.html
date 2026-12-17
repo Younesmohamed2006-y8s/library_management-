@@ -10,7 +10,7 @@
         (input)="onSearch($any($event.target).value)"
       />
     </div>
-    <button type="button" class="btn primary" (click)="openCreate()">+ كتاب جديد</button>
+    <button type="button" class="btn primary" (click)="open()">+ كتاب جديد</button>
   </div>
 
   <div class="table-wrap">
@@ -39,14 +39,18 @@
             <td class="col-num">{{ book.availableCopies }}</td>
             <td>
               <div class="cell-actions">
-                <button type="button" class="btn ghost small" (click)="openEdit(book)">تعديل</button>
-                <button type="button" class="btn danger-ghost small" (click)="remove(book)">حذف</button>
+                <button type="button" class="btn ghost small" (click)="open(book)">تعديل</button>
+                <button type="button" class="btn danger-ghost small" (click)="remove(book)">
+                  حذف
+                </button>
               </div>
             </td>
           </tr>
         } @empty {
           <tr>
-            <td colspan="8" class="empty">{{ loading() ? 'جارٍ التحميل…' : 'لا توجد كتب مطابقة.' }}</td>
+            <td colspan="8" class="empty">
+              {{ loading() ? 'جارٍ التحميل…' : 'لا توجد كتب مطابقة.' }}
+            </td>
           </tr>
         }
       </tbody>
@@ -56,7 +60,13 @@
 
 @if (formOpen()) {
   <div class="modal-backdrop" (click)="close()">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="book-form-title" (click)="$event.stopPropagation()">
+    <div
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="book-form-title"
+      (click)="$event.stopPropagation()"
+    >
       <div class="modal-head">
         <h2 id="book-form-title">{{ editing() ? 'تعديل كتاب' : 'كتاب جديد' }}</h2>
         <button type="button" class="icon-btn" aria-label="إغلاق" (click)="close()">×</button>
@@ -65,7 +75,12 @@
         <div class="modal-body">
           <div class="field">
             <label for="book-title">عنوان الكتاب</label>
-            <input id="book-title" type="text" formControlName="title" placeholder="مثال: مقدمة في الخوارزميات" />
+            <input
+              id="book-title"
+              type="text"
+              formControlName="title"
+              placeholder="مثال: مقدمة في الخوارزميات"
+            />
             @if (form.controls.title.touched && form.controls.title.hasError('required')) {
               <p class="hint error-hint">عنوان الكتاب مطلوب</p>
             }
@@ -76,11 +91,22 @@
           </div>
           <div class="field">
             <label for="book-isbn">ISBN</label>
-            <input id="book-isbn" type="text" formControlName="isbn" placeholder="9780262033848" dir="ltr" />
+            <input
+              id="book-isbn"
+              type="text"
+              formControlName="isbn"
+              placeholder="9780262033848"
+              dir="ltr"
+            />
           </div>
           <div class="field">
             <label for="book-category">التصنيف</label>
-            <input id="book-category" type="text" formControlName="category" placeholder="برمجة، قواعد بيانات…" />
+            <input
+              id="book-category"
+              type="text"
+              formControlName="category"
+              placeholder="برمجة، قواعد بيانات…"
+            />
           </div>
           <div class="field">
             <label for="book-copies">عدد النسخ</label>

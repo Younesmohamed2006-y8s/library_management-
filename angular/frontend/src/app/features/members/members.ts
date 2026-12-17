@@ -2,7 +2,9 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { ConfirmService } from '../../core/confirm.service';
+import { debounce } from '../../core/debounce';
 import { LibraryService } from '../../core/library.service';
+import { createLoader } from '../../core/loader';
 import { Member } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 
@@ -15,10 +17,11 @@ export class MembersComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly confirm = inject(ConfirmService);
   private readonly fb = inject(FormBuilder);
-  readonly library = inject(LibraryService);
+  private readonly library = inject(LibraryService);
+  private readonly loader = createLoader((message) => this.toast.error(message));
 
   readonly members = this.library.members;
-  readonly loading = signal(false);
+  readonly loading = this.loader.loading;
   readonly searchValue = signal(this.library.membersQuery());
   readonly formOpen = signal(false);
   readonly editing = signal<Member | null>(null);
@@ -31,52 +34,32 @@ export class MembersComponent implements OnInit {
     phone: ['', [Validators.maxLength(30)]],
   });
 
-  private searchTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly search = debounce(() => {
+    this.library.membersQuery.set(this.searchValue().trim());
+    void this.loader.run(this.library.loadMembers());
+  });
 
   ngOnInit(): void {
     void this.reload();
   }
 
   async reload(): Promise<void> {
-    this.loading.set(true);
-    try {
-      await this.library.refreshAll();
-    } catch (error) {
-      this.toast.error((error as Error).message);
-    } finally {
-      this.loading.set(false);
-    }
+    await this.loader.run(this.library.refreshAll());
   }
 
   onSearch(value: string): void {
     this.searchValue.set(value);
-    if (this.searchTimer) {
-      clearTimeout(this.searchTimer);
-    }
-    this.searchTimer = setTimeout(() => {
-      this.library.membersQuery.set(value.trim());
-      this.loading.set(true);
-      this.library
-        .loadMembers()
-        .catch((error: Error) => this.toast.error(error.message))
-        .finally(() => this.loading.set(false));
-    }, 300);
+    this.search();
   }
 
-  openCreate(): void {
-    this.editing.set(null);
-    this.formError.set(null);
-    this.form.reset({ name: '', email: '', phone: '' });
-    this.formOpen.set(true);
-  }
-
-  openEdit(member: Member): void {
+  /** يفتح نافذة الإضافة (من غير عضو) أو التعديل (بعضوا موجود) */
+  open(member: Member | null = null): void {
     this.editing.set(member);
     this.formError.set(null);
     this.form.reset({
-      name: member.name,
-      email: member.email,
-      phone: member.phone ?? '',
+      name: member?.name ?? '',
+      email: member?.email ?? '',
+      phone: member?.phone ?? '',
     });
     this.formOpen.set(true);
   }
@@ -110,7 +93,7 @@ export class MembersComponent implements OnInit {
         this.toast.ok('تمت إضافة العضو');
       }
       this.close();
-      await this.library.refreshAll();
+      await this.reload();
     } catch (error) {
       this.formError.set((error as Error).message);
     } finally {
@@ -119,14 +102,13 @@ export class MembersComponent implements OnInit {
   }
 
   async remove(member: Member): Promise<void> {
-    const confirmed = await this.confirm.ask(`حذف العضو "${member.name}"؟`);
-    if (!confirmed) {
+    if (!(await this.confirm.ask(`حذف العضو "${member.name}"؟`))) {
       return;
     }
     try {
       await this.library.deleteMember(member.id);
       this.toast.ok('تم حذف العضو');
-      await this.library.refreshAll();
+      await this.reload();
     } catch (error) {
       this.toast.error((error as Error).message);
     }

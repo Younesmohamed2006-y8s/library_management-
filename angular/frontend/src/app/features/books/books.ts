@@ -2,7 +2,9 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { ConfirmService } from '../../core/confirm.service';
+import { debounce } from '../../core/debounce';
 import { LibraryService } from '../../core/library.service';
+import { createLoader } from '../../core/loader';
 import { Book } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 
@@ -15,10 +17,11 @@ export class BooksComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly confirm = inject(ConfirmService);
   private readonly fb = inject(FormBuilder);
-  readonly library = inject(LibraryService);
+  private readonly library = inject(LibraryService);
+  private readonly loader = createLoader((message) => this.toast.error(message));
 
   readonly books = this.library.books;
-  readonly loading = signal(false);
+  readonly loading = this.loader.loading;
   readonly searchValue = signal(this.library.booksQuery());
   readonly formOpen = signal(false);
   readonly editing = signal<Book | null>(null);
@@ -33,65 +36,38 @@ export class BooksComponent implements OnInit {
     totalCopies: [1, [Validators.required, Validators.min(0)]],
   });
 
-  private searchTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly search = debounce(() => {
+    this.library.booksQuery.set(this.searchValue().trim());
+    void this.loader.run(this.library.loadBooks());
+  });
 
   ngOnInit(): void {
     void this.reload();
   }
 
   async reload(): Promise<void> {
-    this.loading.set(true);
-    try {
-      await this.library.refreshAll();
-    } catch (error) {
-      this.toast.error((error as Error).message);
-    } finally {
-      this.loading.set(false);
-    }
+    await this.loader.run(this.library.refreshAll());
   }
 
   onSearch(value: string): void {
     this.searchValue.set(value);
-    if (this.searchTimer) {
-      clearTimeout(this.searchTimer);
-    }
-    this.searchTimer = setTimeout(() => {
-      this.library.booksQuery.set(value.trim());
-      this.loading.set(true);
-      this.library
-        .loadBooks()
-        .catch((error: Error) => this.toast.error(error.message))
-        .finally(() => this.loading.set(false));
-    }, 300);
-  }
-
-  availableClass(book: Book): string {
-    if (book.availableCopies === 0) {
-      return 'out';
-    }
-    return book.availableCopies <= 1 ? 'warn' : 'ok';
+    this.search();
   }
 
   borrowedCopies(book: Book): number {
     return book.totalCopies - book.availableCopies;
   }
 
-  openCreate(): void {
-    this.editing.set(null);
-    this.formError.set(null);
-    this.form.reset({ title: '', author: '', isbn: '', category: '', totalCopies: 1 });
-    this.formOpen.set(true);
-  }
-
-  openEdit(book: Book): void {
+  /** يفتح نافذة الإضافة (من غير كتاب) أو التعديل (بكتاب موجود) */
+  open(book: Book | null = null): void {
     this.editing.set(book);
     this.formError.set(null);
     this.form.reset({
-      title: book.title,
-      author: book.author ?? '',
-      isbn: book.isbn ?? '',
-      category: book.category ?? '',
-      totalCopies: book.totalCopies,
+      title: book?.title ?? '',
+      author: book?.author ?? '',
+      isbn: book?.isbn ?? '',
+      category: book?.category ?? '',
+      totalCopies: book?.totalCopies ?? 1,
     });
     this.formOpen.set(true);
   }
@@ -127,7 +103,7 @@ export class BooksComponent implements OnInit {
         this.toast.ok('تمت إضافة الكتاب');
       }
       this.close();
-      await this.library.refreshAll();
+      await this.reload();
     } catch (error) {
       this.formError.set((error as Error).message);
     } finally {
@@ -136,14 +112,13 @@ export class BooksComponent implements OnInit {
   }
 
   async remove(book: Book): Promise<void> {
-    const confirmed = await this.confirm.ask(`حذف كتاب "${book.title}"؟`);
-    if (!confirmed) {
+    if (!(await this.confirm.ask(`حذف كتاب "${book.title}"؟`))) {
       return;
     }
     try {
       await this.library.deleteBook(book.id);
       this.toast.ok('تم حذف الكتاب');
-      await this.library.refreshAll();
+      await this.reload();
     } catch (error) {
       this.toast.error((error as Error).message);
     }

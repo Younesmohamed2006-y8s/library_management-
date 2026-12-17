@@ -10,7 +10,7 @@
         (input)="onSearch($any($event.target).value)"
       />
     </div>
-    <button type="button" class="btn primary" (click)="openCreate()">+ عضو جديد</button>
+    <button type="button" class="btn primary" (click)="open()">+ عضو جديد</button>
   </div>
 
   <div class="table-wrap">
@@ -33,14 +33,18 @@
             <td dir="ltr">{{ member.phone || '—' }}</td>
             <td>
               <div class="cell-actions">
-                <button type="button" class="btn ghost small" (click)="openEdit(member)">تعديل</button>
-                <button type="button" class="btn danger-ghost small" (click)="remove(member)">حذف</button>
+                <button type="button" class="btn ghost small" (click)="open(member)">تعديل</button>
+                <button type="button" class="btn danger-ghost small" (click)="remove(member)">
+                  حذف
+                </button>
               </div>
             </td>
           </tr>
         } @empty {
           <tr>
-            <td colspan="5" class="empty">{{ loading() ? 'جارٍ التحميل…' : 'لا يوجد أعضاء مطابقون.' }}</td>
+            <td colspan="5" class="empty">
+              {{ loading() ? 'جارٍ التحميل…' : 'لا يوجد أعضاء مطابقون.' }}
+            </td>
           </tr>
         }
       </tbody>
@@ -50,7 +54,13 @@
 
 @if (formOpen()) {
   <div class="modal-backdrop" (click)="close()">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="member-form-title" (click)="$event.stopPropagation()">
+    <div
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="member-form-title"
+      (click)="$event.stopPropagation()"
+    >
       <div class="modal-head">
         <h2 id="member-form-title">{{ editing() ? 'تعديل عضو' : 'عضو جديد' }}</h2>
         <button type="button" class="icon-btn" aria-label="إغلاق" (click)="close()">×</button>
@@ -66,7 +76,13 @@
           </div>
           <div class="field">
             <label for="member-email">البريد الإلكتروني</label>
-            <input id="member-email" type="email" formControlName="email" placeholder="name@example.com" dir="ltr" />
+            <input
+              id="member-email"
+              type="email"
+              formControlName="email"
+              placeholder="name@example.com"
+              dir="ltr"
+            />
             @if (form.controls.email.touched && form.controls.email.hasError('required')) {
               <p class="hint error-hint">البريد الإلكتروني مطلوب</p>
             } @else if (form.controls.email.touched && form.controls.email.hasError('email')) {
@@ -75,7 +91,13 @@
           </div>
           <div class="field">
             <label for="member-phone">الهاتف</label>
-            <input id="member-phone" type="text" formControlName="phone" placeholder="01xxxxxxxxx" dir="ltr" />
+            <input
+              id="member-phone"
+              type="text"
+              formControlName="phone"
+              placeholder="01xxxxxxxxx"
+              dir="ltr"
+            />
           </div>
         </div>
         @if (formError()) {

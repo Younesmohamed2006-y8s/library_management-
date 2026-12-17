@@ -90,16 +90,12 @@ export class LibraryService {
 
   /** إعادة تحميل كل حاجة بعد أي إضافة أو تعديل أو حذف */
   async refreshAll(): Promise<void> {
-    const results = await Promise.allSettled([
+    await Promise.all([
       this.loadBooks(),
       this.loadMembers(),
       this.loadLoans(),
       this.refreshOverview(),
     ]);
-    const failed = results.find((result) => result.status === 'rejected');
-    if (failed && failed.status === 'rejected') {
-      throw failed.reason;
-    }
   }
 
   /* ----------------------------- كتب ----------------------------- */
@@ -147,16 +143,10 @@ export class LibraryService {
   /* ---------------------------- داخلي ---------------------------- */
 
   private async request<T>(method: string, path: string, options: RequestOptions = {}): Promise<T> {
-    let params = new HttpParams();
-    for (const [key, value] of Object.entries(options.params ?? {})) {
-      params = params.set(key, value);
-    }
+    const params = new HttpParams({ fromObject: options.params });
     try {
       return await firstValueFrom(
-        this.http.request<T>(method, this.base + path, {
-          body: options.body ?? null,
-          params,
-        }),
+        this.http.request<T>(method, this.base + path, { body: options.body ?? null, params }),
       );
     } catch (error) {
       throw new Error(describeError(error));
@@ -168,7 +158,7 @@ export class LibraryService {
 export function describeError(error: unknown): string {
   if (error instanceof HttpErrorResponse) {
     if (error.status === 0) {
-      return 'تعذر الاتصال بالخادم، تأكد أن الخادم يعمل على المنفذ 8080';
+      return 'تعذر الاتصال بالخادم، تأكد أنه يعمل ثم حاول مرة أخرى';
     }
     const body = error.error as Partial<ApiError> | null;
     if (body && typeof body === 'object') {

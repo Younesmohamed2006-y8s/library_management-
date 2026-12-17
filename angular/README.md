@@ -100,7 +100,7 @@ library-management/
 │       ├── styles.css               ← الستايل العام (نفس هوية التصميم القديم)
 │       └── app/
 │           ├── app.ts / app.html    ← الهيدر + الإحصائيات + التابات + التنبيهات ونافذة التأكيد
-│           ├── core/                ← الموديلات، library.service (HttpClient + signals)، toast، confirm، تواريخ
+│           ├── core/                ← الموديلات، library.service (HttpClient + signals)، toast، confirm، تواريخ، أدوات مساعدة (debounce / loader)
 │           └── features/
 │               ├── books/           ← شاشة الكتب
 │               ├── members/         ← شاشة الأعضاء

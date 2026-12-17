@@ -1,13 +1,17 @@
 <section class="panel">
   <div class="toolbar">
     <div class="search">
-      <select aria-label="فلترة الإعارات" [value]="filter()" (change)="onFilterChange($any($event.target).value)">
+      <select
+        aria-label="فلترة الإعارات"
+        [value]="filter()"
+        (change)="onFilterChange($any($event.target).value)"
+      >
         @for (option of filters; track option.value) {
           <option [value]="option.value">{{ option.label }}</option>
         }
       </select>
     </div>
-    <button type="button" class="btn primary" (click)="openCreate()">+ إعارة كتاب</button>
+    <button type="button" class="btn primary" (click)="open()">+ إعارة كتاب</button>
   </div>
 
   <div class="table-wrap">
@@ -33,21 +37,27 @@
             <td class="col-date" dir="ltr">{{ loan.loanDate }}</td>
             <td class="col-date" dir="ltr">{{ loan.dueDate }}</td>
             <td class="col-date" dir="ltr">{{ loan.returnDate || '—' }}</td>
-            <td>{{ status(loan).label }}</td>
+            <td>{{ status(loan) }}</td>
             <td>
               <div class="cell-actions">
                 @if (loan.returnDate) {
                   <button type="button" class="btn ghost small" disabled>تم الإرجاع</button>
                 } @else {
-                  <button type="button" class="btn primary small" (click)="returnLoan(loan)">إرجاع</button>
+                  <button type="button" class="btn primary small" (click)="returnLoan(loan)">
+                    إرجاع
+                  </button>
                 }
-                <button type="button" class="btn danger-ghost small" (click)="remove(loan)">حذف</button>
+                <button type="button" class="btn danger-ghost small" (click)="remove(loan)">
+                  حذف
+                </button>
               </div>
             </td>
           </tr>
         } @empty {
           <tr>
-            <td colspan="8" class="empty">{{ loading() ? 'جارٍ التحميل…' : 'لا توجد عمليات إعارة.' }}</td>
+            <td colspan="8" class="empty">
+              {{ loading() ? 'جارٍ التحميل…' : 'لا توجد عمليات إعارة.' }}
+            </td>
           </tr>
         }
       </tbody>
@@ -57,7 +67,13 @@
 
 @if (formOpen()) {
   <div class="modal-backdrop" (click)="close()">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="loan-form-title" (click)="$event.stopPropagation()">
+    <div
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="loan-form-title"
+      (click)="$event.stopPropagation()"
+    >
       <div class="modal-head">
         <h2 id="loan-form-title">إعارة كتاب</h2>
         <button type="button" class="icon-btn" aria-label="إغلاق" (click)="close()">×</button>

@@ -4,13 +4,9 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ConfirmService } from '../../core/confirm.service';
 import { addDays, todayIso } from '../../core/dates';
 import { LibraryService } from '../../core/library.service';
+import { createLoader } from '../../core/loader';
 import { Loan, LoanStatus } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
-
-interface StatusBadge {
-  label: string;
-  css: string;
-}
 
 const FILTERS: { value: LoanStatus; label: string }[] = [
   { value: 'all', label: 'كل الإعارات' },
@@ -28,7 +24,8 @@ export class LoansComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly confirm = inject(ConfirmService);
   private readonly fb = inject(FormBuilder);
-  readonly library = inject(LibraryService);
+  private readonly library = inject(LibraryService);
+  private readonly loader = createLoader((message) => this.toast.error(message));
 
   readonly filters = FILTERS;
   readonly loans = this.library.loans;
@@ -38,7 +35,7 @@ export class LoansComponent implements OnInit {
   );
   readonly members = this.library.allMembers;
 
-  readonly loading = signal(false);
+  readonly loading = this.loader.loading;
   readonly formOpen = signal(false);
   readonly saving = signal(false);
   readonly formError = signal<string | null>(null);
@@ -54,36 +51,23 @@ export class LoansComponent implements OnInit {
   }
 
   async reload(): Promise<void> {
-    this.loading.set(true);
-    try {
-      await this.library.refreshAll();
-    } catch (error) {
-      this.toast.error((error as Error).message);
-    } finally {
-      this.loading.set(false);
-    }
+    await this.loader.run(this.library.refreshAll());
   }
 
   onFilterChange(value: string): void {
     this.filter.set(value as LoanStatus);
-    this.loading.set(true);
-    this.library
-      .loadLoans()
-      .catch((error: Error) => this.toast.error(error.message))
-      .finally(() => this.loading.set(false));
+    void this.loader.run(this.library.loadLoans());
   }
 
-  status(loan: Loan): StatusBadge {
+  /** حالة الإعارة اللي بتظهر في الجدول */
+  status(loan: Loan): string {
     if (loan.returnDate) {
-      return { label: 'مرتجع', css: 'badge info' };
+      return 'مرتجع';
     }
-    if (loan.dueDate < todayIso()) {
-      return { label: 'متأخر', css: 'badge out' };
-    }
-    return { label: 'معار', css: 'badge ok' };
+    return loan.dueDate < todayIso() ? 'متأخر' : 'معار';
   }
 
-  openCreate(): void {
+  open(): void {
     const books = this.availableBooks();
     const members = this.members();
     if (members.length === 0) {
@@ -124,7 +108,7 @@ export class LoansComponent implements OnInit {
       });
       this.toast.ok('تم تسجيل الإعارة');
       this.close();
-      await this.library.refreshAll();
+      await this.reload();
     } catch (error) {
       this.formError.set((error as Error).message);
     } finally {
@@ -136,21 +120,20 @@ export class LoansComponent implements OnInit {
     try {
       await this.library.returnLoan(loan.id);
       this.toast.ok('تم إرجاع الكتاب');
-      await this.library.refreshAll();
+      await this.reload();
     } catch (error) {
       this.toast.error((error as Error).message);
     }
   }
 
   async remove(loan: Loan): Promise<void> {
-    const confirmed = await this.confirm.ask(`حذف سجل الإعارة رقم ${loan.id}؟`);
-    if (!confirmed) {
+    if (!(await this.confirm.ask(`حذف سجل الإعارة رقم ${loan.id}؟`))) {
       return;
     }
     try {
       await this.library.deleteLoan(loan.id);
       this.toast.ok('تم حذف سجل الإعارة');
-      await this.library.refreshAll();
+      await this.reload();
     } catch (error) {
       this.toast.error((error as Error).message);
     }
