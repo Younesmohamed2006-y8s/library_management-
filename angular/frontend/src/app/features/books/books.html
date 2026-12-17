@@ -1,0 +1,107 @@
+<section class="panel">
+  <div class="toolbar">
+    <div class="search">
+      <input
+        type="search"
+        placeholder="ابحث بالعنوان أو المؤلف أو ISBN أو التصنيف…"
+        autocomplete="off"
+        aria-label="بحث في الكتب"
+        [value]="searchValue()"
+        (input)="onSearch($any($event.target).value)"
+      />
+    </div>
+    <button type="button" class="btn primary" (click)="openCreate()">+ كتاب جديد</button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-id">#</th>
+          <th>العنوان</th>
+          <th>المؤلف</th>
+          <th>ISBN</th>
+          <th>التصنيف</th>
+          <th class="col-num">النسخ</th>
+          <th class="col-num">المتاح</th>
+          <th class="col-actions">إجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (book of books(); track book.id) {
+          <tr>
+            <td class="col-id">{{ book.id }}</td>
+            <td class="title-cell">{{ book.title }}</td>
+            <td>{{ book.author || '—' }}</td>
+            <td dir="ltr">{{ book.isbn || '—' }}</td>
+            <td>{{ book.category || '—' }}</td>
+            <td class="col-num">{{ book.totalCopies }}</td>
+            <td class="col-num">{{ book.availableCopies }}</td>
+            <td>
+              <div class="cell-actions">
+                <button type="button" class="btn ghost small" (click)="openEdit(book)">تعديل</button>
+                <button type="button" class="btn danger-ghost small" (click)="remove(book)">حذف</button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8" class="empty">{{ loading() ? 'جارٍ التحميل…' : 'لا توجد كتب مطابقة.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+@if (formOpen()) {
+  <div class="modal-backdrop" (click)="close()">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="book-form-title" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <h2 id="book-form-title">{{ editing() ? 'تعديل كتاب' : 'كتاب جديد' }}</h2>
+        <button type="button" class="icon-btn" aria-label="إغلاق" (click)="close()">×</button>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="modal-body">
+          <div class="field">
+            <label for="book-title">عنوان الكتاب</label>
+            <input id="book-title" type="text" formControlName="title" placeholder="مثال: مقدمة في الخوارزميات" />
+            @if (form.controls.title.touched && form.controls.title.hasError('required')) {
+              <p class="hint error-hint">عنوان الكتاب مطلوب</p>
+            }
+          </div>
+          <div class="field">
+            <label for="book-author">المؤلف</label>
+            <input id="book-author" type="text" formControlName="author" placeholder="اسم المؤلف" />
+          </div>
+          <div class="field">
+            <label for="book-isbn">ISBN</label>
+            <input id="book-isbn" type="text" formControlName="isbn" placeholder="9780262033848" dir="ltr" />
+          </div>
+          <div class="field">
+            <label for="book-category">التصنيف</label>
+            <input id="book-category" type="text" formControlName="category" placeholder="برمجة، قواعد بيانات…" />
+          </div>
+          <div class="field">
+            <label for="book-copies">عدد النسخ</label>
+            <input id="book-copies" type="number" min="0" step="1" formControlName="totalCopies" />
+            @if (editing(); as book) {
+              <p class="hint">المعارة حالياً: {{ borrowedCopies(book) }} نسخة</p>
+            } @else {
+              <p class="hint">المتاح يساوي العدد عند الإضافة</p>
+            }
+          </div>
+        </div>
+        @if (formError()) {
+          <p class="form-error">{{ formError() }}</p>
+        }
+        <div class="modal-foot">
+          <button type="submit" class="btn primary" [disabled]="saving()">
+            {{ saving() ? 'جارٍ الحفظ…' : 'حفظ' }}
+          </button>
+          <button type="button" class="btn ghost" (click)="close()">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

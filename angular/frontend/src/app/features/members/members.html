@@ -1,0 +1,93 @@
+<section class="panel">
+  <div class="toolbar">
+    <div class="search">
+      <input
+        type="search"
+        placeholder="ابحث بالاسم أو البريد أو الهاتف…"
+        autocomplete="off"
+        aria-label="بحث في الأعضاء"
+        [value]="searchValue()"
+        (input)="onSearch($any($event.target).value)"
+      />
+    </div>
+    <button type="button" class="btn primary" (click)="openCreate()">+ عضو جديد</button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-id">#</th>
+          <th>الاسم</th>
+          <th>البريد الإلكتروني</th>
+          <th>الهاتف</th>
+          <th class="col-actions">إجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (member of members(); track member.id) {
+          <tr>
+            <td class="col-id">{{ member.id }}</td>
+            <td class="title-cell">{{ member.name }}</td>
+            <td dir="ltr">{{ member.email }}</td>
+            <td dir="ltr">{{ member.phone || '—' }}</td>
+            <td>
+              <div class="cell-actions">
+                <button type="button" class="btn ghost small" (click)="openEdit(member)">تعديل</button>
+                <button type="button" class="btn danger-ghost small" (click)="remove(member)">حذف</button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="empty">{{ loading() ? 'جارٍ التحميل…' : 'لا يوجد أعضاء مطابقون.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+@if (formOpen()) {
+  <div class="modal-backdrop" (click)="close()">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="member-form-title" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <h2 id="member-form-title">{{ editing() ? 'تعديل عضو' : 'عضو جديد' }}</h2>
+        <button type="button" class="icon-btn" aria-label="إغلاق" (click)="close()">×</button>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="modal-body">
+          <div class="field">
+            <label for="member-name">الاسم</label>
+            <input id="member-name" type="text" formControlName="name" placeholder="اسم العضو" />
+            @if (form.controls.name.touched && form.controls.name.hasError('required')) {
+              <p class="hint error-hint">اسم العضو مطلوب</p>
+            }
+          </div>
+          <div class="field">
+            <label for="member-email">البريد الإلكتروني</label>
+            <input id="member-email" type="email" formControlName="email" placeholder="name@example.com" dir="ltr" />
+            @if (form.controls.email.touched && form.controls.email.hasError('required')) {
+              <p class="hint error-hint">البريد الإلكتروني مطلوب</p>
+            } @else if (form.controls.email.touched && form.controls.email.hasError('email')) {
+              <p class="hint error-hint">صيغة البريد الإلكتروني غير صحيحة</p>
+            }
+          </div>
+          <div class="field">
+            <label for="member-phone">الهاتف</label>
+            <input id="member-phone" type="text" formControlName="phone" placeholder="01xxxxxxxxx" dir="ltr" />
+          </div>
+        </div>
+        @if (formError()) {
+          <p class="form-error">{{ formError() }}</p>
+        }
+        <div class="modal-foot">
+          <button type="submit" class="btn primary" [disabled]="saving()">
+            {{ saving() ? 'جارٍ الحفظ…' : 'حفظ' }}
+          </button>
+          <button type="button" class="btn ghost" (click)="close()">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

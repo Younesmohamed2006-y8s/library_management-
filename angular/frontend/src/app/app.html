@@ -1,0 +1,113 @@
+<header class="app-header">
+  <div class="brand">
+    <div>
+      <h1>نظام إدارة المكتبة</h1>
+      <p class="subtitle">كتب · أعضاء · إعارة</p>
+    </div>
+  </div>
+
+  <div class="stats" aria-label="إحصائيات المكتبة">
+    <div class="stat">
+      <span class="stat-value">{{ stats().books }}</span>
+      <span class="stat-label">كتب</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value">{{ stats().copies }}</span>
+      <span class="stat-label">نسخ متاحة</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value">{{ stats().members }}</span>
+      <span class="stat-label">أعضاء</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value">{{ stats().active }}</span>
+      <span class="stat-label">إعارات نشطة</span>
+    </div>
+    <div class="stat" [class.alert]="stats().overdue > 0">
+      <span class="stat-value">{{ stats().overdue }}</span>
+      <span class="stat-label">متأخرة</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button
+    type="button"
+    class="tab"
+    role="tab"
+    [class.active]="tab() === 'books'"
+    [attr.aria-selected]="tab() === 'books'"
+    (click)="select('books')"
+  >
+    الكتب
+  </button>
+  <button
+    type="button"
+    class="tab"
+    role="tab"
+    [class.active]="tab() === 'members'"
+    [attr.aria-selected]="tab() === 'members'"
+    (click)="select('members')"
+  >
+    الأعضاء
+  </button>
+  <button
+    type="button"
+    class="tab"
+    role="tab"
+    [class.active]="tab() === 'loans'"
+    [attr.aria-selected]="tab() === 'loans'"
+    (click)="select('loans')"
+  >
+    الإعارة
+  </button>
+</nav>
+
+<main class="content">
+  @switch (tab()) {
+    @case ('books') {
+      <app-books />
+    }
+    @case ('members') {
+      <app-members />
+    }
+    @case ('loans') {
+      <app-loans />
+    }
+  }
+</main>
+
+<footer class="app-footer">
+  <p>نظام إدارة المكتبة © 2026</p>
+</footer>
+
+@if (confirm.state(); as prompt) {
+  <div class="modal-backdrop" (click)="confirm.answer(false)">
+    <div
+      class="modal narrow"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="confirm-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="modal-head">
+        <h2 id="confirm-title">تأكيد العملية</h2>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-text">{{ prompt.message }}</p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn danger" (click)="confirm.answer(true)">
+          {{ prompt.confirmLabel }}
+        </button>
+        <button type="button" class="btn ghost" (click)="confirm.answer(false)">إلغاء</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (toast.message(); as message) {
+  <div class="toast" [class.ok]="message.type === 'ok'" [class.error]="message.type === 'error'" role="status">
+    {{ message.text }}
+  </div>
+}

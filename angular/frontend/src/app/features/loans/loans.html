@@ -1,0 +1,103 @@
+<section class="panel">
+  <div class="toolbar">
+    <div class="search">
+      <select aria-label="فلترة الإعارات" [value]="filter()" (change)="onFilterChange($any($event.target).value)">
+        @for (option of filters; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+    <button type="button" class="btn primary" (click)="openCreate()">+ إعارة كتاب</button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-id">#</th>
+          <th>الكتاب</th>
+          <th>العضو</th>
+          <th class="col-date">تاريخ الإعارة</th>
+          <th class="col-date">الاستحقاق</th>
+          <th class="col-date">الإرجاع</th>
+          <th>الحالة</th>
+          <th class="col-actions">إجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (loan of loans(); track loan.id) {
+          <tr>
+            <td class="col-id">{{ loan.id }}</td>
+            <td class="title-cell">{{ loan.book ? loan.book.title : '—' }}</td>
+            <td>{{ loan.member ? loan.member.name : '—' }}</td>
+            <td class="col-date" dir="ltr">{{ loan.loanDate }}</td>
+            <td class="col-date" dir="ltr">{{ loan.dueDate }}</td>
+            <td class="col-date" dir="ltr">{{ loan.returnDate || '—' }}</td>
+            <td>{{ status(loan).label }}</td>
+            <td>
+              <div class="cell-actions">
+                @if (loan.returnDate) {
+                  <button type="button" class="btn ghost small" disabled>تم الإرجاع</button>
+                } @else {
+                  <button type="button" class="btn primary small" (click)="returnLoan(loan)">إرجاع</button>
+                }
+                <button type="button" class="btn danger-ghost small" (click)="remove(loan)">حذف</button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8" class="empty">{{ loading() ? 'جارٍ التحميل…' : 'لا توجد عمليات إعارة.' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+@if (formOpen()) {
+  <div class="modal-backdrop" (click)="close()">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="loan-form-title" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <h2 id="loan-form-title">إعارة كتاب</h2>
+        <button type="button" class="icon-btn" aria-label="إغلاق" (click)="close()">×</button>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="modal-body">
+          <div class="field">
+            <label for="loan-book">الكتاب</label>
+            <select id="loan-book" formControlName="bookId">
+              @for (book of availableBooks(); track book.id) {
+                <option [ngValue]="book.id">
+                  {{ book.title }} — المتاح {{ book.availableCopies }} من {{ book.totalCopies }}
+                </option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="loan-member">العضو</label>
+            <select id="loan-member" formControlName="memberId">
+              @for (member of members(); track member.id) {
+                <option [ngValue]="member.id">{{ member.name }} ({{ member.email }})</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="loan-due">تاريخ الاستحقاق</label>
+            <input id="loan-due" type="date" formControlName="dueDate" dir="ltr" />
+            <p class="hint">المدة الافتراضية أسبوعان من تاريخ اليوم</p>
+          </div>
+        </div>
+        @if (formError()) {
+          <p class="form-error">{{ formError() }}</p>
+        }
+        <div class="modal-foot">
+          <button type="submit" class="btn primary" [disabled]="saving()">
+            {{ saving() ? 'جارٍ الحفظ…' : 'حفظ' }}
+          </button>
+          <button type="button" class="btn ghost" (click)="close()">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

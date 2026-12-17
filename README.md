@@ -19,6 +19,7 @@ lightweight, dependency-free frontend.
 ├── backend/    Spring Boot REST API  (see backend/README.md)
 │               Full endpoint docs in backend/API_CONTRACT.md
 ├── frontend/   Static UI served by VS Code Live Server (see frontend/README.md)
+├── angular/    Angular 22 UI + Spring Boot 2.7 backend version (see angular/README.md)
 └── .gitignore
 ```
 
@@ -79,6 +80,13 @@ Base URL: `http://localhost:8080/api/v1` — see
 **[backend/API_CONTRACT.md](backend/API_CONTRACT.md)** for every endpoint,
 request/response example and error format. A ready-to-import Postman collection
 lives in `backend/postman/`.
+
+## Angular version
+
+The `angular/` folder holds an Angular 22 version of the same library system
+with its own Spring Boot 2.7 backend (REST under `/api`, MySQL database,
+port `8090`, dev UI on `4200`). See **[angular/README.md](angular/README.md)**
+for setup and run instructions.
 
 ## License
 
