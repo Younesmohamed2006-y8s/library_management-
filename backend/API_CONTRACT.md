@@ -123,6 +123,8 @@ Same body as `POST`. Additional rules:
 ### `DELETE /api/v1/books/{id}` → `204`
 
 - `409` when the book has active (not yet returned) borrowings.
+- Borrowings that were **already returned** are deleted together with the
+  book in the same transaction (returned history never blocks deletion).
 
 ---
 
@@ -176,6 +178,8 @@ Rules:
 ### `DELETE /api/v1/members/{id}` → `204`
 
 - `409` when the member has active borrowings.
+- Borrowings that were **already returned** are deleted together with the
+  member in the same transaction (returned history never blocks deletion).
 
 ---
 

@@ -71,7 +71,7 @@ The backend address is defined in **one place** – `js/config.js`:
 
 ```javascript
 window.APP_CONFIG = {
-    API_BASE_URL: "http://localhost:8080/api/v1"
+    API_BASE_URL: "http://localhost:8082/api/v1"
 };
 ```
 
@@ -82,7 +82,8 @@ All requests are built as `` `${API_BASE_URL}${endpoint}` ``.
 
 ## How to run
 
-1. Start the Spring Boot backend (default: `http://localhost:8080`).
+1. Start the Spring Boot backend (`http://localhost:8082` on this machine —
+   port `8080` is occupied by a Windows service, so `SERVER_PORT=8082` is used).
 2. Open the `frontend/` folder in **VS Code**.
 3. Install/enable the **Live Server** extension if you have not already.
 4. Right-click `index.html` → **Open with Live Server**.
@@ -98,7 +99,7 @@ Fetch requests behave inconsistently across browsers.
 
 - The backend must expose the REST API at the configured base URL.
 - The backend must allow CORS for the frontend origin (Live Server uses a
-  different port than `8080`). Typical Spring Boot setup:
+  different port than `8082`). Typical Spring Boot setup:
 
   ```java
   @Configuration
