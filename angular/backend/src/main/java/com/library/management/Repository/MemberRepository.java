@@ -1,4 +1,4 @@
-package com.library.management.repository;
+package com.library.management.Repository;
 
 import java.util.List;
 
@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import com.library.management.entity.Member;
+import com.library.management.model.Member;
 
 public interface MemberRepository extends JpaRepository<Member, Long> {
 

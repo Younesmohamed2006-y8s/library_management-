@@ -6,10 +6,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
-import com.library.management.entity.Book;
-import com.library.management.repository.BookRepository;
-import com.library.management.repository.LoanRepository;
-import com.library.management.web.ApiException;
+import com.library.management.model.Book;
+import com.library.management.Repository.BookRepository;
+import com.library.management.Repository.LoanRepository;
 
 @Service
 @Transactional

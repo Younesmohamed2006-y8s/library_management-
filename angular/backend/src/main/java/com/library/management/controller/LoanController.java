@@ -1,4 +1,4 @@
-package com.library.management.web;
+package com.library.management.controller;
 
 import java.net.URI;
 import java.util.List;
@@ -13,8 +13,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.library.management.dto.LoanRequest;
-import com.library.management.entity.Loan;
+import com.library.management.model.LoanRequest;
+import com.library.management.model.Loan;
 import com.library.management.service.LoanService;
 
 @RestController

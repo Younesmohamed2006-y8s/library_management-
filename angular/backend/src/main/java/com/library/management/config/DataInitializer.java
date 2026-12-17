@@ -4,10 +4,10 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.library.management.entity.Book;
-import com.library.management.entity.Member;
-import com.library.management.repository.BookRepository;
-import com.library.management.repository.MemberRepository;
+import com.library.management.model.Book;
+import com.library.management.model.Member;
+import com.library.management.Repository.BookRepository;
+import com.library.management.Repository.MemberRepository;
 
 /**
  * Sample data so the page is not empty on first run.

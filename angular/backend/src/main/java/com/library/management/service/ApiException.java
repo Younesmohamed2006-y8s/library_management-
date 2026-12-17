@@ -1,4 +1,4 @@
-package com.library.management.web;
+package com.library.management.service;
 
 import org.springframework.http.HttpStatus;
 

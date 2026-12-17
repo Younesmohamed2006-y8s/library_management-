@@ -1,4 +1,4 @@
-package com.library.management.web;
+package com.library.management.controller;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -12,6 +12,9 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import com.library.management.model.ApiError;
+import com.library.management.service.ApiException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {

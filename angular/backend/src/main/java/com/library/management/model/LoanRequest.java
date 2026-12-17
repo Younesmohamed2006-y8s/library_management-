@@ -1,4 +1,4 @@
-package com.library.management.dto;
+package com.library.management.model;
 
 import java.time.LocalDate;
 

@@ -95,7 +95,13 @@ library-management/
 │   ├── pom.xml
 │   ├── mvnw / mvnw.cmd
 │   └── src/main/
-│       ├── java/com/library/management/ ← الباك اند (entity, repository, service, web, dto, config)
+│       ├── java/com/library/management/
+│       │   ├── LibraryApplication.java
+│       │   ├── config/              ← إعدادات CORS وبيانات البداية
+│       │   ├── controller/          ← REST Controllers + معالج الأخطاء
+│       │   ├── model/               ← Entities + DTOs (Book, Member, Loan, LoanRequest, ApiError)
+│       │   ├── Repository/          ← Spring Data JPA Repositories
+│       │   └── service/             ← منطق العمل + ApiException
 │       └── resources/
 │           ├── application.properties
 │           └── static/              ← ناتج npm run build (index.html + main-*.js + styles-*.css)
@@ -113,7 +119,6 @@ library-management/
 │               ├── books/           ← شاشة الكتب
 │               ├── members/         ← شاشة الأعضاء
 │               └── loans/           ← شاشة الإعارة
-├── docs/
 └── README.md
 ```
 

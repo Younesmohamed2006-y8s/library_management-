@@ -1,4 +1,4 @@
-package com.library.management.web;
+package com.library.management.controller;
 
 import java.net.URI;
 import java.util.List;
@@ -16,38 +16,38 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.library.management.entity.Book;
-import com.library.management.service.BookService;
+import com.library.management.model.Member;
+import com.library.management.service.MemberService;
 
 @RestController
-@RequestMapping("/api/books")
-public class BookController {
+@RequestMapping("/api/members")
+public class MemberController {
 
-    private final BookService service;
+    private final MemberService service;
 
-    public BookController(BookService service) {
+    public MemberController(MemberService service) {
         this.service = service;
     }
 
     @GetMapping
-    public List<Book> list(@RequestParam(name = "q", required = false) String q) {
+    public List<Member> list(@RequestParam(name = "q", required = false) String q) {
         return service.list(q);
     }
 
     @GetMapping("/{id}")
-    public Book get(@PathVariable Long id) {
+    public Member get(@PathVariable Long id) {
         return service.get(id);
     }
 
     @PostMapping
-    public ResponseEntity<Book> create(@Valid @RequestBody Book book) {
-        Book saved = service.create(book);
-        return ResponseEntity.created(URI.create("/api/books/" + saved.getId())).body(saved);
+    public ResponseEntity<Member> create(@Valid @RequestBody Member member) {
+        Member saved = service.create(member);
+        return ResponseEntity.created(URI.create("/api/members/" + saved.getId())).body(saved);
     }
 
     @PutMapping("/{id}")
-    public Book update(@PathVariable Long id, @Valid @RequestBody Book book) {
-        return service.update(id, book);
+    public Member update(@PathVariable Long id, @Valid @RequestBody Member member) {
+        return service.update(id, member);
     }
 
     @DeleteMapping("/{id}")

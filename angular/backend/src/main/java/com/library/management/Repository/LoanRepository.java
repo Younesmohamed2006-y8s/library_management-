@@ -1,10 +1,10 @@
-package com.library.management.repository;
+package com.library.management.Repository;
 
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import com.library.management.entity.Loan;
+import com.library.management.model.Loan;
 
 public interface LoanRepository extends JpaRepository<Loan, Long> {
 

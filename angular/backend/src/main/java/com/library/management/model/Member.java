@@ -1,4 +1,4 @@
-package com.library.management.entity;
+package com.library.management.model;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
