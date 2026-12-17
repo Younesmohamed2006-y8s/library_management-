@@ -32,6 +32,7 @@
 ```bash
 # التيرمينال الأول: الباك اند على المنفذ 8090
 # كلمة سر MySQL من متغير البيئة DB_PASSWORD (الافتراضي: root وكلمة سر فاضية)
+cd backend
 ./mvnw spring-boot:run
 ```
 
@@ -49,18 +50,20 @@ npm start
 
 ## التشغيل — الطريقة الثانية: jar واحد يخدم كل حاجة
 
-الفرونت اند بيتبني جوه مجلد `src/main/resources/static`، وبعدها Spring Boot بيخدم الصفحة والـ API من نفس المنفذ.
+الفرونت اند بيتبني جوه مجلد `backend/src/main/resources/static`، وبعدها Spring Boot بيخدم الصفحة والـ API من نفس المنفذ.
 
 ```bash
 cd frontend
 npm install
-npm run build      # الناتج يروح على ../src/main/resources/static
+npm run build      # الناتج يروح على ../backend/src/main/resources/static
 cd ..
 ```
 
-بعد كده فيه اختيارين:
+بعد كده فيه اختيارين (جوه مجلد `backend`):
 
 ```bash
+cd backend
+
 # أ) تشغيل مباشر
 ./mvnw spring-boot:run
 
@@ -71,33 +74,38 @@ java -jar target/library-management-1.0.0.jar
 
 افتح `http://localhost:8090`.
 
-> مهم: `src/main/resources/static` ناتج بناء، مش كود مكتوب بإيدك. أي تعديل في الواجهة مكانه `frontend/src`، وبعدها `npm run build` تاني.
+> مهم: `backend/src/main/resources/static` ناتج بناء، مش كود مكتوب بإيدك. أي تعديل في الواجهة مكانه `frontend/src`، وبعدها `npm run build` تاني.
 
 ## الأوامر باختصار
 
 | الأمر | بيعمل إيه |
 | --- | --- |
-| `./mvnw spring-boot:run` | يشغّل الباك اند على 8090 |
+| `cd backend && ./mvnw spring-boot:run` | يشغّل الباك اند على 8090 |
 | `cd frontend && npm install` | ينزّل مكتبات Angular |
 | `cd frontend && npm start` | يشغّل `ng serve` على 4200 مع proxy لـ `/api` |
-| `cd frontend && npm run build` | يبني Angular في `src/main/resources/static` |
-| `./mvnw clean package` | يعمل jar كامل في `target/` |
-| `java -jar target/library-management-1.0.0.jar --server.port=9090` | يشغّل الـ jar على منفذ تاني |
+| `cd frontend && npm run build` | يبني Angular في `backend/src/main/resources/static` |
+| `cd backend && ./mvnw clean package` | يعمل jar كامل في `backend/target/` |
+| `java -jar backend/target/library-management-1.0.0.jar --server.port=9090` | يشغّل الـ jar على منفذ تاني |
 
 ## هيكل المشروع
 
 ```
 library-management/
-├── pom.xml
-├── mvnw / mvnw.cmd
-├── README.md
+├── backend/                         ← مشروع Spring Boot (REST API + MySQL)
+│   ├── pom.xml
+│   ├── mvnw / mvnw.cmd
+│   └── src/main/
+│       ├── java/com/library/management/ ← الباك اند (entity, repository, service, web, dto, config)
+│       └── resources/
+│           ├── application.properties
+│           └── static/              ← ناتج npm run build (index.html + main-*.js + styles-*.css)
 ├── frontend/                        ← مشروع Angular
-│   ├── angular.json                 ← البناء موجّه إلى ../src/main/resources/static
+│   ├── angular.json                 ← البناء موجّه إلى ../backend/src/main/resources/static
 │   ├── proxy.conf.json              ← تحويل /api إلى localhost:8090 في وضع التطوير
 │   ├── package.json
 │   └── src/
 │       ├── index.html               ← <html lang="ar" dir="rtl">
-│       ├── styles.css               ← الستايل العام (نفس هوية التصميم القديم)
+│       ├── styles.css               ← الستايل العام
 │       └── app/
 │           ├── app.ts / app.html    ← الهيدر + الإحصائيات + التابات + التنبيهات ونافذة التأكيد
 │           ├── core/                ← الموديلات، library.service (HttpClient + signals)، toast، confirm، تواريخ، أدوات مساعدة (debounce / loader)
@@ -105,11 +113,8 @@ library-management/
 │               ├── books/           ← شاشة الكتب
 │               ├── members/         ← شاشة الأعضاء
 │               └── loans/           ← شاشة الإعارة
-└── src/main/
-    ├── java/com/library/management/ ← الباك اند (entity, repository, service, web, dto, config)
-    └── resources/
-        ├── application.properties
-        └── static/                  ← ناتج npm run build (index.html + main-*.js + styles-*.css)
+├── docs/
+└── README.md
 ```
 
 ## REST API
@@ -138,7 +143,7 @@ library-management/
 MySQL 8 — قاعدة بيانات باسم `library_angular_db`، والجداول بتتعمل تلقائياً (Hibernate `ddl-auto=update`).
 
 - الاتصال الافتراضي: `jdbc:mysql://127.0.0.1:3307/library_angular_db` — المستخدم `root` وكلمة السر من متغير البيئة `DB_PASSWORD` (وكمان فيه `DB_USERNAME` لو حبيت تغيّر المستخدم).
-- لو MySQL عندك على بورت تاني، عدّل `spring.datasource.url` في `src/main/resources/application.properties`.
+- لو MySQL عندك على بورت تاني، عدّل `spring.datasource.url` في `backend/src/main/resources/application.properties`.
 - فيه بيانات تجريبية (5 كتب و3 أعضاء) بتتحمّل أول مرة بس من `config/DataInitializer.java` لو الجداول فاضية — امسحها لو عايز تبدأ فاضي.
 
 ## اللي تم اختباره

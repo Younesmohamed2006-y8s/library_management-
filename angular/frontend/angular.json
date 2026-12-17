@@ -28,7 +28,7 @@
               "src/styles.css"
             ],
             "outputPath": {
-              "base": "../src/main/resources/static",
+              "base": "../backend/src/main/resources/static",
               "browser": ""
             }
           },
