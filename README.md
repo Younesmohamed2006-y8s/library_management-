@@ -1,93 +1,137 @@
-# Library Management System
+# Library Management System - Spring Boot + Angular
 
-A complete **Library Management System** with a professional REST backend and a
-lightweight, dependency-free frontend.
-
-| Layer | Technology |
-|---|---|
-| Backend | Java 21, Spring Boot 3 (Web, Data JPA, Validation), MySQL 8, Flyway, Maven |
-| Frontend | HTML5, CSS3, Vanilla JavaScript (ES6+) — no frameworks, no build tools |
-| Tests | JUnit 5 + Mockito |
-
-> **MVP note:** authentication/authorization is **not** included in this first
-> version. Every endpoint is open — do not deploy publicly without adding
-> security.
-
-## Repository layout
-
-```text
-├── backend/    Spring Boot REST API  (see backend/README.md)
-│               Full endpoint docs in backend/API_CONTRACT.md
-├── frontend/   Static UI served by VS Code Live Server (see frontend/README.md)
-├── angular/    Angular 22 UI + Spring Boot 2.7 backend version (see angular/README.md)
-└── .gitignore
-```
-
-## Quick start
-
-### 1. Database
-
-```bash
-cd backend
-cp .env.example .env     # edit passwords
-docker compose up -d     # starts MySQL 8 on port 3306
-```
-
-Or point the backend at any existing MySQL instance — the schema is created
-automatically by **Flyway** on first start (`ddl-auto=validate`).
-
-### 2. Backend API
-
-```bash
-cd backend
-mvn clean package        # builds and runs the unit tests
-mvn spring-boot:run      # API on http://localhost:8080
-```
-
-Configuration comes from environment variables (`.env.example`):
-`SERVER_PORT`, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `CORS_ALLOWED_ORIGINS`.
-
-### 3. Frontend
-
-Open the `frontend/` folder with VS Code **Live Server** (port `5500`) and make
-sure `frontend/js/config.js` points at the running API:
-
-```javascript
-window.APP_CONFIG = {
-    API_BASE_URL: "http://localhost:8080/api/v1"
-};
-```
-
-CORS already allows `http://localhost:5500` and `http://127.0.0.1:5500`.
+A full library management project: a Spring Boot REST API backend and an Angular frontend with an English UI.
+The backend follows the same structure used in the course lectures: `controller`, `model`, `Repository`, and `service` (interface + implementation).
 
 ## Features
 
-- **Dashboard** — live statistics (books, copies, members, active & overdue loans)
-- **Books** — create / edit / delete, search by title, author or ISBN, category
-  filter, availability tracking (backend-owned `availableCopies`)
-- **Members** — create / edit / delete, search by name, email or phone
-- **Borrowings** — borrow a book, return a book, search, status filter
-  (`ALL` / `ACTIVE` / `OVERDUE` / `RETURNED`), automatic status calculation
-- Business rules enforced server-side: unique ISBN/email, no deletion while
-  borrowings are active, no returning twice, `totalCopies` can never drop below
-  the number of borrowed copies
-- Consistent JSON error envelope (400 / 404 / 409 / 500) and zero-based
-  pagination on every list endpoint
+- **Books:** table of all books, add, edit, delete with confirmation, and search by title, author, ISBN, or category.
+- **Members:** table of members, add, edit, delete with confirmation, and search by name, email, or phone.
+- **Loans:** borrow a book for a member, return the book, delete a record, and filter (All / Active / Overdue / Returned).
+- **Header:** live counters (books, available copies, members, active loans, overdue loans) that update after every action.
+- English toast messages and confirmation dialogs.
 
-## API
+## Stack
 
-Base URL: `http://localhost:8080/api/v1` — see
-**[backend/API_CONTRACT.md](backend/API_CONTRACT.md)** for every endpoint,
-request/response example and error format. A ready-to-import Postman collection
-lives in `backend/postman/`.
+| Part | Technology |
+| --- | --- |
+| Backend | Spring Boot 2.7.18, Java 11, Spring Data JPA, MySQL 8 |
+| Frontend | Angular 22.3, TypeScript 6, standalone components + signals, HttpClient |
+| API | REST, JSON |
 
-## Angular version
+## Requirements
 
-The `angular/` folder holds an Angular 22 version of the same library system
-with its own Spring Boot 2.7 backend (REST under `/api`, MySQL database,
-port `8090`, dev UI on `4200`). See **[angular/README.md](angular/README.md)**
-for setup and run instructions.
+- JDK 11 or newer.
+- Node.js 20 or newer with npm.
+- MySQL 8 running on port 3307 with a database named `library_angular_db`.
+- No Maven install needed - the project includes `mvnw`.
 
-## License
+## Run - Development (`ng serve` + proxy)
 
-Free to use for learning and portfolio purposes.
+Both sides run at the same time, and changes to Angular code show up immediately.
+
+```bash
+# Terminal 1: backend on port 8090
+# MySQL password comes from the DB_PASSWORD environment variable
+# PowerShell: $env:DB_PASSWORD = "your-password"
+export DB_PASSWORD=your-password
+cd backend
+./mvnw spring-boot:run
+```
+
+```bash
+# Terminal 2: frontend on port 4200
+cd frontend
+npm install
+npm start
+```
+
+Open `http://localhost:4200`.
+
+`npm start` runs `ng serve`, and `frontend/proxy.conf.json` forwards `/book`, `/member`, and `/loan` to `http://localhost:8090`.
+
+## Run - Production build (single port)
+
+The Angular build goes to `backend/src/main/resources/static`, then Spring Boot serves the page and the API from the same port.
+
+```bash
+cd frontend
+npm install
+npm run build      # output -> ../backend/src/main/resources/static
+cd ../backend
+./mvnw spring-boot:run
+```
+
+Open `http://localhost:8090`.
+
+> Important: `backend/src/main/resources/static` is build output, not hand-written code. Edit `frontend/src` and run `npm run build` again.
+
+## Project structure
+
+```
+library-management/
+├── backend/                         <- Spring Boot project (REST API + MySQL)
+│   ├── pom.xml
+│   ├── mvnw / mvnw.cmd
+│   └── src/main/
+│       ├── java/com/library/management/
+│       │   ├── LibraryApplication.java
+│       │   ├── config/              <- DataInitializer (sample data) + WebConfig (CORS)
+│       │   ├── controller/          <- BookController, MemberController, LoanController
+│       │   ├── model/               <- Book, Member, Loan
+│       │   ├── Repository/          <- BookRepository, MemberRepository, LoanRepository
+│       │   └── service/             <- BookService/Impl, MemberService/Impl, LoanService/Impl
+│       └── resources/
+│           ├── application.properties
+│           └── static/              <- npm run build output
+├── frontend/                        <- Angular project
+│   ├── angular.json                 <- build output goes to ../backend/src/main/resources/static
+│   ├── proxy.conf.json              <- forwards /book, /member, /loan to localhost:8090
+│   ├── package.json
+│   └── src/
+│       ├── index.html
+│       ├── styles.css
+│       └── app/
+│           ├── app.ts / app.html    <- header, statistics, tabs, toast and confirm dialog
+│           ├── core/                <- models, library.service, toast, confirm, dates, debounce, loader
+│           └── features/
+│               ├── books/           <- books screen
+│               ├── members/         <- members screen
+│               └── loans/           <- loans screen
+└── README.md
+```
+
+## REST API
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `POST` | `/book/create` | Add a book |
+| `GET` | `/book/get-all?keyword=` | All books or search by title/author/ISBN/category |
+| `GET` | `/book/get-by-id/{id}` | One book |
+| `PUT` | `/book/update/{id}` | Update a book |
+| `DELETE` | `/book/delete/{id}` | Delete a book (blocked if it has active loans) |
+| `POST` | `/member/create` | Add a member |
+| `GET` | `/member/get-all?keyword=` | All members or search by name/email/phone |
+| `GET` | `/member/get-by-id/{id}` | One member |
+| `PUT` | `/member/update/{id}` | Update a member |
+| `DELETE` | `/member/delete/{id}` | Delete a member (blocked if they have active loans) |
+| `POST` | `/loan/create` | Create a loan: `{ "bookId": 1, "memberId": 2, "dueDate": "2026-12-29" }` |
+| `GET` | `/loan/get-all?status=` | Loans with filter `all`, `active`, `overdue`, or `returned` |
+| `GET` | `/loan/get-by-id/{id}` | One loan |
+| `POST` | `/loan/return/{id}` | Return the book |
+| `DELETE` | `/loan/delete/{id}` | Delete a loan record |
+
+Rules: ISBN is unique, member email is unique, and copies cannot drop below the number of borrowed copies. Errors return the right HTTP status (400, 404, 409) with an English `message`; validation errors list the field messages in `errors`.
+
+## Database
+
+MySQL 8 - database `library_angular_db`; tables (`books`, `members`, `loans`) are created/updated automatically by Hibernate (`ddl-auto=update`).
+
+- Default connection: `jdbc:mysql://127.0.0.1:3307/library_angular_db` - user `root`, password from the `DB_PASSWORD` environment variable (see `backend/src/main/resources/application.properties`).
+- Sample data (5 books and 3 members) is inserted on the first run by `config/DataInitializer.java` only when the tables are empty.
+
+## Tested
+
+- `npm run build` succeeds (Angular 22.3).
+- REST API checks: list, search, add, update, delete, borrow, return, filters, and 400/404/409 error responses.
+- Browser check on `http://localhost:8090` (production build) and `http://localhost:4200` (dev mode): English UI, add/edit/delete, search, borrowing and returning, filters and statistics.

@@ -1,16 +1,11 @@
-# OS / editor
-.DS_Store
-Thumbs.db
+target/
 .idea/
+*.iml
 .vscode/
+data/
+*.log
 
-# Backend build output and secrets
-backend/target/
-backend/.env
-
-# Local database data (if ever created inside the repo)
-*.mv.db
-*.trace.db
-
-# bundled tooling (downloaded on setup)
-tools/apache-maven-3.9.9/
+# Angular
+frontend/node_modules/
+frontend/.angular/
+frontend/dist/
