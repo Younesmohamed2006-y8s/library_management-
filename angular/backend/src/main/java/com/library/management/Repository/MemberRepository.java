@@ -1,21 +1,16 @@
 package com.library.management.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 
 import com.library.management.model.Member;
 
-public interface MemberRepository extends JpaRepository<Member, Long> {
+public interface MemberRepository extends JpaRepository<Member, Integer> {
 
-    boolean existsByEmailIgnoreCase(String email);
+    Optional<Member> findByEmailIgnoreCase(String email);
 
-    @Query("select m from Member m where "
-            + "lower(m.name) like lower(concat('%', :q, '%')) "
-            + "or lower(m.email) like lower(concat('%', :q, '%')) "
-            + "or lower(coalesce(m.phone, '')) like lower(concat('%', :q, '%')) "
-            + "order by m.id")
-    List<Member> search(@Param("q") String q);
+    List<Member> findByNameContainingIgnoreCaseOrEmailContainingIgnoreCaseOrPhoneContainingIgnoreCase(
+            String name, String email, String phone);
 }

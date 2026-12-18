@@ -1,8 +1,17 @@
 {
-  "/api": {
+  "/book": {
     "target": "http://localhost:8090",
     "secure": false,
-    "changeOrigin": true,
-    "logLevel": "info"
+    "changeOrigin": true
+  },
+  "/member": {
+    "target": "http://localhost:8090",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/loan": {
+    "target": "http://localhost:8090",
+    "secure": false,
+    "changeOrigin": true
   }
 }

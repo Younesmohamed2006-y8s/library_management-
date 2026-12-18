@@ -1,4 +1,4 @@
-/** يرجع دالة بتستنى `delay` ملي ثانية بعد آخر نداء قبل ما تنفّذ */
+/** Returns a function that runs `action` once after `delay` ms of silence. */
 export function debounce(action: () => void, delay = 300): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
 

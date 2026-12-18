@@ -16,9 +16,9 @@ interface StatItem {
 }
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'books', label: 'الكتب' },
-  { id: 'members', label: 'الأعضاء' },
-  { id: 'loans', label: 'الإعارة' },
+  { id: 'books', label: 'Books' },
+  { id: 'members', label: 'Members' },
+  { id: 'loans', label: 'Loans' },
 ];
 
 @Component({
@@ -37,11 +37,11 @@ export class App {
   readonly stats = computed<StatItem[]>(() => {
     const stats = this.library.stats();
     return [
-      { label: 'كتب', value: stats.books, alert: false },
-      { label: 'نسخ متاحة', value: stats.copies, alert: false },
-      { label: 'أعضاء', value: stats.members, alert: false },
-      { label: 'إعارات نشطة', value: stats.active, alert: false },
-      { label: 'متأخرة', value: stats.overdue, alert: stats.overdue > 0 },
+      { label: 'Books', value: stats.books, alert: false },
+      { label: 'Available Copies', value: stats.copies, alert: false },
+      { label: 'Members', value: stats.members, alert: false },
+      { label: 'Active Loans', value: stats.active, alert: false },
+      { label: 'Overdue', value: stats.overdue, alert: stats.overdue > 0 },
     ];
   });
 

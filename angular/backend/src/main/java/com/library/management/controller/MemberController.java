@@ -1,11 +1,9 @@
 package com.library.management.controller;
 
-import java.net.URI;
 import java.util.List;
 
 import javax.validation.Valid;
 
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,39 +18,37 @@ import com.library.management.model.Member;
 import com.library.management.service.MemberService;
 
 @RestController
-@RequestMapping("/api/members")
+@RequestMapping("/member")
 public class MemberController {
 
-    private final MemberService service;
+    private final MemberService memberService;
 
-    public MemberController(MemberService service) {
-        this.service = service;
+    public MemberController(MemberService memberService) {
+        this.memberService = memberService;
     }
 
-    @GetMapping
-    public List<Member> list(@RequestParam(name = "q", required = false) String q) {
-        return service.list(q);
+    @PostMapping("/create")
+    public Member createMember(@Valid @RequestBody Member member) {
+        return memberService.createMember(member);
     }
 
-    @GetMapping("/{id}")
-    public Member get(@PathVariable Long id) {
-        return service.get(id);
+    @GetMapping("/get-all")
+    public List<Member> getAllMembers(@RequestParam(required = false) String keyword) {
+        return memberService.getAllMembers(keyword);
     }
 
-    @PostMapping
-    public ResponseEntity<Member> create(@Valid @RequestBody Member member) {
-        Member saved = service.create(member);
-        return ResponseEntity.created(URI.create("/api/members/" + saved.getId())).body(saved);
+    @GetMapping("/get-by-id/{id}")
+    public Member getMemberById(@PathVariable int id) {
+        return memberService.getMemberById(id);
     }
 
-    @PutMapping("/{id}")
-    public Member update(@PathVariable Long id, @Valid @RequestBody Member member) {
-        return service.update(id, member);
+    @PutMapping("/update/{id}")
+    public Member updateMember(@PathVariable int id, @Valid @RequestBody Member member) {
+        return memberService.updateMember(id, member);
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        service.delete(id);
-        return ResponseEntity.noContent().build();
+    @DeleteMapping("/delete/{id}")
+    public void deleteMember(@PathVariable int id) {
+        memberService.deleteMember(id);
     }
 }

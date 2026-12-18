@@ -3,14 +3,14 @@
     <div class="search">
       <input
         type="search"
-        placeholder="ابحث بالاسم أو البريد أو الهاتف…"
+        placeholder="Search by name, email, or phone..."
         autocomplete="off"
-        aria-label="بحث في الأعضاء"
+        aria-label="Search members"
         [value]="searchValue()"
         (input)="onSearch($any($event.target).value)"
       />
     </div>
-    <button type="button" class="btn primary" (click)="open()">+ عضو جديد</button>
+    <button type="button" class="btn primary" (click)="open()">+ Add Member</button>
   </div>
 
   <div class="table-wrap">
@@ -18,10 +18,10 @@
       <thead>
         <tr>
           <th class="col-id">#</th>
-          <th>الاسم</th>
-          <th>البريد الإلكتروني</th>
-          <th>الهاتف</th>
-          <th class="col-actions">إجراءات</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th class="col-actions">Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -30,12 +30,12 @@
             <td class="col-id">{{ member.id }}</td>
             <td class="title-cell">{{ member.name }}</td>
             <td dir="ltr">{{ member.email }}</td>
-            <td dir="ltr">{{ member.phone || '—' }}</td>
+            <td dir="ltr">{{ member.phone || '-' }}</td>
             <td>
               <div class="cell-actions">
-                <button type="button" class="btn ghost small" (click)="open(member)">تعديل</button>
+                <button type="button" class="btn ghost small" (click)="open(member)">Edit</button>
                 <button type="button" class="btn danger-ghost small" (click)="remove(member)">
-                  حذف
+                  Delete
                 </button>
               </div>
             </td>
@@ -43,7 +43,7 @@
         } @empty {
           <tr>
             <td colspan="5" class="empty">
-              {{ loading() ? 'جارٍ التحميل…' : 'لا يوجد أعضاء مطابقون.' }}
+              {{ loading() ? 'Loading...' : 'No members found.' }}
             </td>
           </tr>
         }
@@ -62,20 +62,20 @@
       (click)="$event.stopPropagation()"
     >
       <div class="modal-head">
-        <h2 id="member-form-title">{{ editing() ? 'تعديل عضو' : 'عضو جديد' }}</h2>
-        <button type="button" class="icon-btn" aria-label="إغلاق" (click)="close()">×</button>
+        <h2 id="member-form-title">{{ editing() ? 'Edit Member' : 'Add Member' }}</h2>
+        <button type="button" class="icon-btn" aria-label="Close" (click)="close()">×</button>
       </div>
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
         <div class="modal-body">
           <div class="field">
-            <label for="member-name">الاسم</label>
-            <input id="member-name" type="text" formControlName="name" placeholder="اسم العضو" />
+            <label for="member-name">Name</label>
+            <input id="member-name" type="text" formControlName="name" placeholder="Full name" />
             @if (form.controls.name.touched && form.controls.name.hasError('required')) {
-              <p class="hint error-hint">اسم العضو مطلوب</p>
+              <p class="hint error-hint">Name is required</p>
             }
           </div>
           <div class="field">
-            <label for="member-email">البريد الإلكتروني</label>
+            <label for="member-email">Email</label>
             <input
               id="member-email"
               type="email"
@@ -84,18 +84,18 @@
               dir="ltr"
             />
             @if (form.controls.email.touched && form.controls.email.hasError('required')) {
-              <p class="hint error-hint">البريد الإلكتروني مطلوب</p>
+              <p class="hint error-hint">Email is required</p>
             } @else if (form.controls.email.touched && form.controls.email.hasError('email')) {
-              <p class="hint error-hint">صيغة البريد الإلكتروني غير صحيحة</p>
+              <p class="hint error-hint">Email format is not valid</p>
             }
           </div>
           <div class="field">
-            <label for="member-phone">الهاتف</label>
+            <label for="member-phone">Phone</label>
             <input
               id="member-phone"
               type="text"
               formControlName="phone"
-              placeholder="01xxxxxxxxx"
+              placeholder="01000000000"
               dir="ltr"
             />
           </div>
@@ -105,9 +105,9 @@
         }
         <div class="modal-foot">
           <button type="submit" class="btn primary" [disabled]="saving()">
-            {{ saving() ? 'جارٍ الحفظ…' : 'حفظ' }}
+            {{ saving() ? 'Saving...' : 'Save' }}
           </button>
-          <button type="button" class="btn ghost" (click)="close()">إلغاء</button>
+          <button type="button" class="btn ghost" (click)="close()">Cancel</button>
         </div>
       </form>
     </div>

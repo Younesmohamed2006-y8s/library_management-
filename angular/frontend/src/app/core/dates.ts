@@ -1,4 +1,4 @@
-/** تاريخ اليوم بصيغة yyyy-MM-dd في التوقيت المحلي */
+/** Date helpers: the API uses the yyyy-MM-dd format. */
 export function todayIso(): string {
   return toIso(new Date());
 }

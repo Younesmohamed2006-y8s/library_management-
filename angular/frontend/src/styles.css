@@ -1,5 +1,5 @@
 /* =========================================================
-   نظام إدارة المكتبة — تنسيق بسيط هادئ (RTL)
+   Library Management System - calm, simple theme
    ========================================================= */
 :root {
   --bg: #f6f7f9;
@@ -38,7 +38,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* ---------- الهيدر ---------- */
+/* ---------- Header ---------- */
 .app-header {
   display: flex;
   flex-direction: column;
@@ -99,7 +99,7 @@ body {
   color: var(--muted);
 }
 
-/* ---------- التبويبات ---------- */
+/* ---------- Tabs ---------- */
 .tabs {
   display: flex;
   gap: 4px;
@@ -134,7 +134,7 @@ body {
   border-bottom-color: var(--primary);
 }
 
-/* ---------- المحتوى ---------- */
+/* ---------- Content ---------- */
 .content {
   flex: 1;
   width: 100%;
@@ -180,7 +180,7 @@ body {
   border-color: var(--primary);
 }
 
-/* ---------- الأزرار ---------- */
+/* ---------- Buttons ---------- */
 .btn {
   font: inherit;
   font-weight: 600;
@@ -255,7 +255,7 @@ body {
   color: var(--text);
 }
 
-/* ---------- الجداول ---------- */
+/* ---------- Tables ---------- */
 .table-wrap {
   margin: 0 auto;
   background: var(--surface);
@@ -327,7 +327,7 @@ tbody tr:hover {
   color: var(--muted);
 }
 
-/* ---------- النوافذ ---------- */
+/* ---------- Modal ---------- */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -436,7 +436,7 @@ tbody tr:hover {
   font-size: 13px;
 }
 
-/* ---------- التنبيه ---------- */
+/* ---------- Toast ---------- */
 .toast {
   position: fixed;
   bottom: 22px;
@@ -458,7 +458,7 @@ tbody tr:hover {
   background: #4f8a6e;
 }
 
-/* ---------- الفوتر ---------- */
+/* ---------- Footer ---------- */
 .app-footer {
   padding: 14px 16px;
   background: #e9ebee;
@@ -472,7 +472,7 @@ tbody tr:hover {
   margin: 0;
 }
 
-/* ---------- الشاشات الصغيرة ---------- */
+/* ---------- Small screens ---------- */
 @media (max-width: 820px) {
   .content {
     padding: 16px 12px 30px;

@@ -3,14 +3,14 @@
     <div class="search">
       <input
         type="search"
-        placeholder="ابحث بالعنوان أو المؤلف أو ISBN أو التصنيف…"
+        placeholder="Search by title, author, ISBN, or category..."
         autocomplete="off"
-        aria-label="بحث في الكتب"
+        aria-label="Search books"
         [value]="searchValue()"
         (input)="onSearch($any($event.target).value)"
       />
     </div>
-    <button type="button" class="btn primary" (click)="open()">+ كتاب جديد</button>
+    <button type="button" class="btn primary" (click)="open()">+ Add Book</button>
   </div>
 
   <div class="table-wrap">
@@ -18,13 +18,13 @@
       <thead>
         <tr>
           <th class="col-id">#</th>
-          <th>العنوان</th>
-          <th>المؤلف</th>
+          <th>Title</th>
+          <th>Author</th>
           <th>ISBN</th>
-          <th>التصنيف</th>
-          <th class="col-num">النسخ</th>
-          <th class="col-num">المتاح</th>
-          <th class="col-actions">إجراءات</th>
+          <th>Category</th>
+          <th class="col-num">Total</th>
+          <th class="col-num">Available</th>
+          <th class="col-actions">Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -32,16 +32,16 @@
           <tr>
             <td class="col-id">{{ book.id }}</td>
             <td class="title-cell">{{ book.title }}</td>
-            <td>{{ book.author || '—' }}</td>
-            <td dir="ltr">{{ book.isbn || '—' }}</td>
-            <td>{{ book.category || '—' }}</td>
+            <td>{{ book.author || '-' }}</td>
+            <td dir="ltr">{{ book.isbn || '-' }}</td>
+            <td>{{ book.category || '-' }}</td>
             <td class="col-num">{{ book.totalCopies }}</td>
             <td class="col-num">{{ book.availableCopies }}</td>
             <td>
               <div class="cell-actions">
-                <button type="button" class="btn ghost small" (click)="open(book)">تعديل</button>
+                <button type="button" class="btn ghost small" (click)="open(book)">Edit</button>
                 <button type="button" class="btn danger-ghost small" (click)="remove(book)">
-                  حذف
+                  Delete
                 </button>
               </div>
             </td>
@@ -49,7 +49,7 @@
         } @empty {
           <tr>
             <td colspan="8" class="empty">
-              {{ loading() ? 'جارٍ التحميل…' : 'لا توجد كتب مطابقة.' }}
+              {{ loading() ? 'Loading...' : 'No books found.' }}
             </td>
           </tr>
         }
@@ -68,26 +68,26 @@
       (click)="$event.stopPropagation()"
     >
       <div class="modal-head">
-        <h2 id="book-form-title">{{ editing() ? 'تعديل كتاب' : 'كتاب جديد' }}</h2>
-        <button type="button" class="icon-btn" aria-label="إغلاق" (click)="close()">×</button>
+        <h2 id="book-form-title">{{ editing() ? 'Edit Book' : 'Add Book' }}</h2>
+        <button type="button" class="icon-btn" aria-label="Close" (click)="close()">×</button>
       </div>
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
         <div class="modal-body">
           <div class="field">
-            <label for="book-title">عنوان الكتاب</label>
+            <label for="book-title">Title</label>
             <input
               id="book-title"
               type="text"
               formControlName="title"
-              placeholder="مثال: مقدمة في الخوارزميات"
+              placeholder="e.g. Clean Code"
             />
             @if (form.controls.title.touched && form.controls.title.hasError('required')) {
-              <p class="hint error-hint">عنوان الكتاب مطلوب</p>
+              <p class="hint error-hint">Title is required</p>
             }
           </div>
           <div class="field">
-            <label for="book-author">المؤلف</label>
-            <input id="book-author" type="text" formControlName="author" placeholder="اسم المؤلف" />
+            <label for="book-author">Author</label>
+            <input id="book-author" type="text" formControlName="author" placeholder="Author name" />
           </div>
           <div class="field">
             <label for="book-isbn">ISBN</label>
@@ -95,26 +95,26 @@
               id="book-isbn"
               type="text"
               formControlName="isbn"
-              placeholder="9780262033848"
+              placeholder="9780132350884"
               dir="ltr"
             />
           </div>
           <div class="field">
-            <label for="book-category">التصنيف</label>
+            <label for="book-category">Category</label>
             <input
               id="book-category"
               type="text"
               formControlName="category"
-              placeholder="برمجة، قواعد بيانات…"
+              placeholder="e.g. Programming"
             />
           </div>
           <div class="field">
-            <label for="book-copies">عدد النسخ</label>
+            <label for="book-copies">Total Copies</label>
             <input id="book-copies" type="number" min="0" step="1" formControlName="totalCopies" />
             @if (editing(); as book) {
-              <p class="hint">المعارة حالياً: {{ borrowedCopies(book) }} نسخة</p>
+              <p class="hint">Borrowed copies: {{ borrowedCopies(book) }}</p>
             } @else {
-              <p class="hint">المتاح يساوي العدد عند الإضافة</p>
+              <p class="hint">Available copies start equal to total copies</p>
             }
           </div>
         </div>
@@ -123,9 +123,9 @@
         }
         <div class="modal-foot">
           <button type="submit" class="btn primary" [disabled]="saving()">
-            {{ saving() ? 'جارٍ الحفظ…' : 'حفظ' }}
+            {{ saving() ? 'Saving...' : 'Save' }}
           </button>
-          <button type="button" class="btn ghost" (click)="close()">إلغاء</button>
+          <button type="button" class="btn ghost" (click)="close()">Cancel</button>
         </div>
       </form>
     </div>

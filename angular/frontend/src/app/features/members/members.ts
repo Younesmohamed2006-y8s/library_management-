@@ -52,7 +52,7 @@ export class MembersComponent implements OnInit {
     this.search();
   }
 
-  /** يفتح نافذة الإضافة (من غير عضو) أو التعديل (بعضوا موجود) */
+  /** Opens the form for a new member (null) or to edit an existing member. */
   open(member: Member | null = null): void {
     this.editing.set(member);
     this.formError.set(null);
@@ -87,10 +87,10 @@ export class MembersComponent implements OnInit {
     try {
       if (current) {
         await this.library.updateMember(current.id, payload);
-        this.toast.ok('تم تحديث بيانات العضو');
+        this.toast.ok('Member updated successfully');
       } else {
         await this.library.createMember(payload);
-        this.toast.ok('تمت إضافة العضو');
+        this.toast.ok('Member added successfully');
       }
       this.close();
       await this.reload();
@@ -102,12 +102,12 @@ export class MembersComponent implements OnInit {
   }
 
   async remove(member: Member): Promise<void> {
-    if (!(await this.confirm.ask(`حذف العضو "${member.name}"؟`))) {
+    if (!(await this.confirm.ask(`Delete member "${member.name}"?`))) {
       return;
     }
     try {
       await this.library.deleteMember(member.id);
-      this.toast.ok('تم حذف العضو');
+      this.toast.ok('Member deleted successfully');
       await this.reload();
     } catch (error) {
       this.toast.error((error as Error).message);

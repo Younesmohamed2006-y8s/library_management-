@@ -1,9 +1,7 @@
 package com.library.management.controller;
 
-import java.net.URI;
 import java.util.List;
 
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -13,45 +11,41 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.library.management.model.LoanRequest;
 import com.library.management.model.Loan;
 import com.library.management.service.LoanService;
 
 @RestController
-@RequestMapping("/api/loans")
+@RequestMapping("/loan")
 public class LoanController {
 
-    private final LoanService service;
+    private final LoanService loanService;
 
-    public LoanController(LoanService service) {
-        this.service = service;
+    public LoanController(LoanService loanService) {
+        this.loanService = loanService;
     }
 
-    @GetMapping
-    public List<Loan> list(@RequestParam(name = "status", required = false) String status,
-                           @RequestParam(name = "memberId", required = false) Long memberId) {
-        return service.list(status, memberId);
+    @PostMapping("/create")
+    public Loan createLoan(@RequestBody Loan loan) {
+        return loanService.createLoan(loan);
     }
 
-    @GetMapping("/{id}")
-    public Loan get(@PathVariable Long id) {
-        return service.get(id);
+    @GetMapping("/get-all")
+    public List<Loan> getAllLoans(@RequestParam(defaultValue = "all") String status) {
+        return loanService.getAllLoans(status);
     }
 
-    @PostMapping
-    public ResponseEntity<Loan> borrow(@RequestBody LoanRequest request) {
-        Loan loan = service.borrow(request);
-        return ResponseEntity.created(URI.create("/api/loans/" + loan.getId())).body(loan);
+    @GetMapping("/get-by-id/{id}")
+    public Loan getLoanById(@PathVariable int id) {
+        return loanService.getLoanById(id);
     }
 
-    @PostMapping("/{id}/return")
-    public Loan returnLoan(@PathVariable Long id) {
-        return service.returnLoan(id);
+    @PostMapping("/return/{id}")
+    public Loan returnLoan(@PathVariable int id) {
+        return loanService.returnLoan(id);
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        service.delete(id);
-        return ResponseEntity.noContent().build();
+    @DeleteMapping("/delete/{id}")
+    public void deleteLoan(@PathVariable int id) {
+        loanService.deleteLoan(id);
     }
 }

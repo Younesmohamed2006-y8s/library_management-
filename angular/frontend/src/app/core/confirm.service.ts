@@ -6,12 +6,12 @@ export interface ConfirmState {
   resolve: (confirmed: boolean) => void;
 }
 
-/** بديل لـ window.confirm بواجهة من نفس تصميم التطبيق */
+/** A small replacement for window.confirm with the same app style. */
 @Injectable({ providedIn: 'root' })
 export class ConfirmService {
   readonly state = signal<ConfirmState | null>(null);
 
-  ask(message: string, confirmLabel = 'حذف'): Promise<boolean> {
+  ask(message: string, confirmLabel = 'Yes'): Promise<boolean> {
     return new Promise<boolean>((resolve) => this.state.set({ message, confirmLabel, resolve }));
   }
 

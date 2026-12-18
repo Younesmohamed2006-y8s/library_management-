@@ -34,7 +34,7 @@ public class GlobalExceptionHandler {
                 .forEach(fe -> fields.putIfAbsent(fe.getField(), fe.getDefaultMessage()));
         ApiError body = new ApiError(HttpStatus.BAD_REQUEST.value(),
                 HttpStatus.BAD_REQUEST.getReasonPhrase(),
-                "بيانات غير صحيحة، راجع الحقول المطلوبة", request.getRequestURI());
+                "Invalid data, please check the required fields", request.getRequestURI());
         body.setFieldErrors(fields);
         return ResponseEntity.badRequest().body(body);
     }
@@ -44,7 +44,7 @@ public class GlobalExceptionHandler {
                                                      HttpServletRequest request) {
         return ResponseEntity.badRequest().body(new ApiError(HttpStatus.BAD_REQUEST.value(),
                 HttpStatus.BAD_REQUEST.getReasonPhrase(),
-                "تعذر قراءة البيانات المرسلة، تأكد من صيغة JSON ومن صيغة التاريخ yyyy-MM-dd",
+                "Could not read the request body. Check the JSON and use the date format yyyy-MM-dd",
                 request.getRequestURI()));
     }
 
@@ -53,7 +53,8 @@ public class GlobalExceptionHandler {
                                                     HttpServletRequest request) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiError(HttpStatus.CONFLICT.value(),
                 HttpStatus.CONFLICT.getReasonPhrase(),
-                "العملية تتعارض مع بيانات موجودة (قيمة مكررة أو سجل مرتبط)", request.getRequestURI()));
+                "The operation conflicts with existing data (duplicate value or related records)",
+                request.getRequestURI()));
     }
 
     @ExceptionHandler(Exception.class)
@@ -61,6 +62,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(new ApiError(HttpStatus.INTERNAL_SERVER_ERROR.value(),
                         HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase(),
-                        "خطأ غير متوقع في الخادم", request.getRequestURI()));
+                        "Unexpected server error", request.getRequestURI()));
     }
 }

@@ -31,8 +31,8 @@ export interface MemberInput {
 
 export interface Loan {
   id: number;
-  book: Book;
-  member: Member;
+  bookId: number;
+  memberId: number;
   loanDate: string;
   dueDate: string;
   returnDate: string | null;
@@ -54,7 +54,7 @@ export interface Stats {
   overdue: number;
 }
 
-/** شكل الخطأ اللي يرجّعه الـ backend من GlobalExceptionHandler */
+/** Error body returned by the backend GlobalExceptionHandler. */
 export interface ApiError {
   timestamp: string;
   status: number;

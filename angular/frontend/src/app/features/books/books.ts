@@ -58,7 +58,7 @@ export class BooksComponent implements OnInit {
     return book.totalCopies - book.availableCopies;
   }
 
-  /** يفتح نافذة الإضافة (من غير كتاب) أو التعديل (بكتاب موجود) */
+  /** Opens the form for a new book (null) or to edit an existing book. */
   open(book: Book | null = null): void {
     this.editing.set(book);
     this.formError.set(null);
@@ -97,10 +97,10 @@ export class BooksComponent implements OnInit {
     try {
       if (current) {
         await this.library.updateBook(current.id, payload);
-        this.toast.ok('تم تحديث الكتاب');
+        this.toast.ok('Book updated successfully');
       } else {
         await this.library.createBook(payload);
-        this.toast.ok('تمت إضافة الكتاب');
+        this.toast.ok('Book added successfully');
       }
       this.close();
       await this.reload();
@@ -112,12 +112,12 @@ export class BooksComponent implements OnInit {
   }
 
   async remove(book: Book): Promise<void> {
-    if (!(await this.confirm.ask(`حذف كتاب "${book.title}"؟`))) {
+    if (!(await this.confirm.ask(`Delete book "${book.title}"?`))) {
       return;
     }
     try {
       await this.library.deleteBook(book.id);
-      this.toast.ok('تم حذف الكتاب');
+      this.toast.ok('Book deleted successfully');
       await this.reload();
     } catch (error) {
       this.toast.error((error as Error).message);

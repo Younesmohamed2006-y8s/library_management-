@@ -1,9 +1,9 @@
 import { Signal, signal } from '@angular/core';
 
 export interface Loader {
-  /** true طول ما الطلب شغال */
+  /** true while the request is running. */
   loading: Signal<boolean>;
-  /** يشغّل الطلب ويظهر أي خطأ كتنبيه من غير ما يوقف باقي الصفحة */
+  /** Runs the task and sends any error message to onError. */
   run: (task: Promise<unknown>) => Promise<void>;
 }
 

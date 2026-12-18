@@ -1,160 +1,137 @@
-# نظام إدارة المكتبة — Spring Boot + Angular
+# Library Management System - Spring Boot + Angular
 
-مشروع إدارة مكتبة كامل: باك اند Spring Boot بيقدّم REST API، وواجهة أمامية Angular عربية باتجاه RTL.
-الواجهة فيها ثلاث شاشات (الكتب، الأعضاء، الإعارة) بنفس الوظائف القديمة، لكن مبنية بـ Angular 22 و TypeScript.
+A full library management project: a Spring Boot REST API backend and an Angular frontend with an English UI.
+The backend follows the same structure used in the course lectures: `controller`, `model`, `Repository`, and `service` (interface + implementation).
 
-## الوظائف
+## Features
 
-- **الكتب:** جدول بكل الكتب، إضافة، تعديل، حذف بعد تأكيد، وبحث بالعنوان أو المؤلف أو ISBN أو التصنيف.
-- **الأعضاء:** جدول الأعضاء، إضافة، تعديل، حذف بعد تأكيد، وبحث بالاسم أو البريد أو الهاتف.
-- **الإعارة:** تسجيل إعارة كتاب لعضو، إرجاع الكتاب، حذف السجل، وفلترة (الكل / النشطة / المتأخرة / المرتجعة).
-- **الهيدر:** أرقام مباشرة (عدد الكتب، النسخ المتاحة، الأعضاء، الإعارات النشطة، المتأخرة) وبتتحدّث بعد أي عملية.
-- رسائل نجاح وخطأ بالعربي، ونافذة تأكيد قبل أي حذف.
+- **Books:** table of all books, add, edit, delete with confirmation, and search by title, author, ISBN, or category.
+- **Members:** table of members, add, edit, delete with confirmation, and search by name, email, or phone.
+- **Loans:** borrow a book for a member, return the book, delete a record, and filter (All / Active / Overdue / Returned).
+- **Header:** live counters (books, available copies, members, active loans, overdue loans) that update after every action.
+- English toast messages and confirmation dialogs.
 
-## المكوّنات
+## Stack
 
-| الجزء | التقنية |
+| Part | Technology |
 | --- | --- |
-| الباك اند | Spring Boot 2.7.18، Java 11، Spring Data JPA، MySQL 8 |
-| الفرونت اند | Angular 22.3، TypeScript 6، standalone components + signals، HttpClient |
-| الربط | REST تحت `/api`، وفي وضع التطوير فيه proxy من `ng serve` |
+| Backend | Spring Boot 2.7.18, Java 11, Spring Data JPA, MySQL 8 |
+| Frontend | Angular 22.3, TypeScript 6, standalone components + signals, HttpClient |
+| API | REST, JSON |
 
-## المتطلبات
+## Requirements
 
-- JDK 11 أو أحدث (تم الاختبار على JDK 17).
-- Node.js 20 أو أحدث مع npm (تم الاختبار على Node 22.24 و npm 10.9).
-- مش محتاج تنزّل Maven — المشروع فيه `mvnw` بينزّله لوحده.
+- JDK 11 or newer.
+- Node.js 20 or newer with npm.
+- MySQL 8 running on port 3307 with a database named `library_angular_db`.
+- No Maven install needed - the project includes `mvnw`.
 
-## التشغيل — الطريقة الأولى: وضع التطوير (`ng serve` + proxy)
+## Run - Development (`ng serve` + proxy)
 
-الباك اند والفرونت اند بيشتغلوا في نفس الوقت، والتعديل في كود Angular بيظهر فوراً.
+Both sides run at the same time, and changes to Angular code show up immediately.
 
 ```bash
-# التيرمينال الأول: الباك اند على المنفذ 8090
-# كلمة سر MySQL من متغير البيئة DB_PASSWORD (الافتراضي: root وكلمة سر فاضية)
+# Terminal 1: backend on port 8090
+# MySQL password comes from the DB_PASSWORD environment variable
+# PowerShell: $env:DB_PASSWORD = "your-password"
+export DB_PASSWORD=your-password
 cd backend
 ./mvnw spring-boot:run
 ```
 
 ```bash
-# التيرمينال التاني: الفرونت اند على المنفذ 4200
+# Terminal 2: frontend on port 4200
 cd frontend
 npm install
 npm start
 ```
 
-افتح `http://localhost:4200`.
+Open `http://localhost:4200`.
 
-`npm start` هو نفسه `ng serve`، وبيقرأ `frontend/proxy.conf.json` اللي بيحوّل أي طلب `/api/...` إلى `http://localhost:8090`.
-لو غيّرت منفذ الباك اند، غيّر `target` في نفس الملف.
+`npm start` runs `ng serve`, and `frontend/proxy.conf.json` forwards `/book`, `/member`, and `/loan` to `http://localhost:8090`.
 
-## التشغيل — الطريقة الثانية: jar واحد يخدم كل حاجة
+## Run - Production build (single port)
 
-الفرونت اند بيتبني جوه مجلد `backend/src/main/resources/static`، وبعدها Spring Boot بيخدم الصفحة والـ API من نفس المنفذ.
+The Angular build goes to `backend/src/main/resources/static`, then Spring Boot serves the page and the API from the same port.
 
 ```bash
 cd frontend
 npm install
-npm run build      # الناتج يروح على ../backend/src/main/resources/static
-cd ..
-```
-
-بعد كده فيه اختيارين (جوه مجلد `backend`):
-
-```bash
-cd backend
-
-# أ) تشغيل مباشر
+npm run build      # output -> ../backend/src/main/resources/static
+cd ../backend
 ./mvnw spring-boot:run
-
-# ب) أو بناء jar وتشغيله
-./mvnw clean package
-java -jar target/library-management-1.0.0.jar
 ```
 
-افتح `http://localhost:8090`.
+Open `http://localhost:8090`.
 
-> مهم: `backend/src/main/resources/static` ناتج بناء، مش كود مكتوب بإيدك. أي تعديل في الواجهة مكانه `frontend/src`، وبعدها `npm run build` تاني.
+> Important: `backend/src/main/resources/static` is build output, not hand-written code. Edit `frontend/src` and run `npm run build` again.
 
-## الأوامر باختصار
-
-| الأمر | بيعمل إيه |
-| --- | --- |
-| `cd backend && ./mvnw spring-boot:run` | يشغّل الباك اند على 8090 |
-| `cd frontend && npm install` | ينزّل مكتبات Angular |
-| `cd frontend && npm start` | يشغّل `ng serve` على 4200 مع proxy لـ `/api` |
-| `cd frontend && npm run build` | يبني Angular في `backend/src/main/resources/static` |
-| `cd backend && ./mvnw clean package` | يعمل jar كامل في `backend/target/` |
-| `java -jar backend/target/library-management-1.0.0.jar --server.port=9090` | يشغّل الـ jar على منفذ تاني |
-
-## هيكل المشروع
+## Project structure
 
 ```
 library-management/
-├── backend/                         ← مشروع Spring Boot (REST API + MySQL)
+├── backend/                         <- Spring Boot project (REST API + MySQL)
 │   ├── pom.xml
 │   ├── mvnw / mvnw.cmd
 │   └── src/main/
 │       ├── java/com/library/management/
 │       │   ├── LibraryApplication.java
-│       │   ├── config/              ← إعدادات CORS وبيانات البداية
-│       │   ├── controller/          ← REST Controllers + معالج الأخطاء
-│       │   ├── model/               ← Entities + DTOs (Book, Member, Loan, LoanRequest, ApiError)
-│       │   ├── Repository/          ← Spring Data JPA Repositories
-│       │   └── service/             ← منطق العمل + ApiException
+│       │   ├── config/              <- DataInitializer (sample data) + WebConfig (CORS)
+│       │   ├── controller/          <- BookController, MemberController, LoanController, GlobalExceptionHandler
+│       │   ├── model/               <- Book, Member, Loan, ApiError
+│       │   ├── Repository/          <- BookRepository, MemberRepository, LoanRepository
+│       │   └── service/             <- BookService/Impl, MemberService/Impl, LoanService/Impl, ApiException
 │       └── resources/
 │           ├── application.properties
-│           └── static/              ← ناتج npm run build (index.html + main-*.js + styles-*.css)
-├── frontend/                        ← مشروع Angular
-│   ├── angular.json                 ← البناء موجّه إلى ../backend/src/main/resources/static
-│   ├── proxy.conf.json              ← تحويل /api إلى localhost:8090 في وضع التطوير
+│           └── static/              <- npm run build output
+├── frontend/                        <- Angular project
+│   ├── angular.json                 <- build output goes to ../backend/src/main/resources/static
+│   ├── proxy.conf.json              <- forwards /book, /member, /loan to localhost:8090
 │   ├── package.json
 │   └── src/
-│       ├── index.html               ← <html lang="ar" dir="rtl">
-│       ├── styles.css               ← الستايل العام
+│       ├── index.html
+│       ├── styles.css
 │       └── app/
-│           ├── app.ts / app.html    ← الهيدر + الإحصائيات + التابات + التنبيهات ونافذة التأكيد
-│           ├── core/                ← الموديلات، library.service (HttpClient + signals)، toast، confirm، تواريخ، أدوات مساعدة (debounce / loader)
+│           ├── app.ts / app.html    <- header, statistics, tabs, toast and confirm dialog
+│           ├── core/                <- models, library.service, toast, confirm, dates, debounce, loader
 │           └── features/
-│               ├── books/           ← شاشة الكتب
-│               ├── members/         ← شاشة الأعضاء
-│               └── loans/           ← شاشة الإعارة
+│               ├── books/           <- books screen
+│               ├── members/         <- members screen
+│               └── loans/           <- loans screen
 └── README.md
 ```
 
 ## REST API
 
-| الطلب | الوظيفة |
-| --- | --- |
-| `GET /api/books?q=` | كل الكتب أو بحث بالعنوان/المؤلف/ISBN/التصنيف |
-| `GET /api/books/{id}` | كتاب واحد |
-| `POST /api/books` | إضافة كتاب |
-| `PUT /api/books/{id}` | تعديل كتاب |
-| `DELETE /api/books/{id}` | حذف كتاب (ممنوع لو عليه إعارة نشطة) |
-| `GET /api/members?q=` | كل الأعضاء أو بحث بالاسم/البريد/الهاتف |
-| `GET /api/members/{id}` | عضو واحد |
-| `POST /api/members` | إضافة عضو |
-| `PUT /api/members/{id}` | تعديل عضو |
-| `DELETE /api/members/{id}` | حذف عضو (ممنوع لو عليه كتب معارة) |
-| `GET /api/loans?status=&memberId=` | الإعارات، مع فلترة `all` أو `active` أو `overdue` أو `returned` |
-| `POST /api/loans` | إعارة كتاب: `{ "bookId": 1, "memberId": 2, "dueDate": "2026-12-29" }` |
-| `POST /api/loans/{id}/return` | إرجاع الكتاب |
-| `DELETE /api/loans/{id}` | حذف سجل إعارة |
+| Method | Path | Description |
+| --- | --- | --- |
+| `POST` | `/book/create` | Add a book |
+| `GET` | `/book/get-all?keyword=` | All books or search by title/author/ISBN/category |
+| `GET` | `/book/get-by-id/{id}` | One book |
+| `PUT` | `/book/update/{id}` | Update a book |
+| `DELETE` | `/book/delete/{id}` | Delete a book (blocked if it has active loans) |
+| `POST` | `/member/create` | Add a member |
+| `GET` | `/member/get-all?keyword=` | All members or search by name/email/phone |
+| `GET` | `/member/get-by-id/{id}` | One member |
+| `PUT` | `/member/update/{id}` | Update a member |
+| `DELETE` | `/member/delete/{id}` | Delete a member (blocked if they have active loans) |
+| `POST` | `/loan/create` | Create a loan: `{ "bookId": 1, "memberId": 2, "dueDate": "2026-12-29" }` |
+| `GET` | `/loan/get-all?status=` | Loans with filter `all`, `active`, `overdue`, or `returned` |
+| `GET` | `/loan/get-by-id/{id}` | One loan |
+| `POST` | `/loan/return/{id}` | Return the book |
+| `DELETE` | `/loan/delete/{id}` | Delete a loan record |
 
-قواعد الباك اند زي ما هي: ISBN فريد، بريد العضو فريد، عدد النسخ ما ينزلش تحت عدد المعار، وأي خطأ بيرجع JSON فيه `message` بالعربي (وفيه `fieldErrors` في حالة التحقق من الحقول).
+Rules: ISBN is unique, member email is unique, copies cannot drop below the number of borrowed copies, and any error returns JSON with an English `message` (plus `fieldErrors` for validation errors).
 
-## قاعدة البيانات
+## Database
 
-MySQL 8 — قاعدة بيانات باسم `library_angular_db`، والجداول بتتعمل تلقائياً (Hibernate `ddl-auto=update`).
+MySQL 8 - database `library_angular_db`; tables (`books`, `members`, `loans`) are created/updated automatically by Hibernate (`ddl-auto=update`).
 
-- الاتصال الافتراضي: `jdbc:mysql://127.0.0.1:3307/library_angular_db` — المستخدم `root` وكلمة السر من متغير البيئة `DB_PASSWORD` (وكمان فيه `DB_USERNAME` لو حبيت تغيّر المستخدم).
-- لو MySQL عندك على بورت تاني، عدّل `spring.datasource.url` في `backend/src/main/resources/application.properties`.
-- فيه بيانات تجريبية (5 كتب و3 أعضاء) بتتحمّل أول مرة بس من `config/DataInitializer.java` لو الجداول فاضية — امسحها لو عايز تبدأ فاضي.
+- Default connection: `jdbc:mysql://127.0.0.1:3307/library_angular_db` - user `root`, password from the `DB_PASSWORD` environment variable (see `backend/src/main/resources/application.properties`).
+- Sample data (5 books and 3 members) is inserted on the first run by `config/DataInitializer.java` only when the tables are empty.
 
-## اللي تم اختباره
+## Tested
 
-- `npm run build` نجح (Angular 22.3).
-- 23 فحص على الـ REST API: قراءة، إضافة، تعديل، بحث، حذف، إعارة، إرجاع، وأخطاء 400/404/409.
-- فحص في متصفح حقيقي على `http://localhost:8090` بعد البناء: تحميل الصفحة RTL، إضافة وتعديل وحذف كتاب، بحث، إضافة عضو، إعارة وإرجاع، الفلاتر، والإحصائيات — بدون أي خطأ في الكونسول.
-- وضع التطوير (`ng serve` + proxy) اتأكد إنه بيجيب البيانات من الباك اند على 8090.
-- الواجهة اتنضفت: تصميم بسيط هادي، النص في المنتصف، مفيش نجوم في الحقول ولا لوجو، وفيه footer.
+- `npm run build` succeeds (Angular 22.3).
+- REST API checks: list, search, add, update, delete, borrow, return, filters, and 400/404/409 error responses.
+- Browser check on `http://localhost:8090` (production build) and `http://localhost:4200` (dev mode): English UI, add/edit/delete, search, borrowing and returning, filters and statistics.

@@ -16,31 +16,31 @@ public class Member {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private int id;
 
-    @NotBlank(message = "اسم العضو مطلوب")
-    @Size(max = 120, message = "اسم العضو أطول من المسموح")
-    @Column(nullable = false, length = 120)
+    @NotBlank(message = "Name is required")
+    @Size(max = 120, message = "Name must be at most 120 characters")
+    @Column(name = "name", nullable = false, length = 120)
     private String name;
 
-    @NotBlank(message = "البريد الإلكتروني مطلوب")
-    @Email(message = "صيغة البريد الإلكتروني غير صحيحة")
-    @Size(max = 160)
-    @Column(nullable = false, length = 160, unique = true)
+    @NotBlank(message = "Email is required")
+    @Email(message = "Email format is not valid")
+    @Size(max = 160, message = "Email must be at most 160 characters")
+    @Column(name = "email", nullable = false, length = 160, unique = true)
     private String email;
 
-    @Size(max = 30, message = "رقم الهاتف أطول من المسموح")
-    @Column(length = 30)
+    @Size(max = 30, message = "Phone must be at most 30 characters")
+    @Column(name = "phone", length = 30)
     private String phone;
 
     public Member() {
     }
 
-    public Long getId() {
+    public int getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(int id) {
         this.id = id;
     }
 

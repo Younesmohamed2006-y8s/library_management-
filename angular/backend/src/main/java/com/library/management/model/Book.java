@@ -17,43 +17,43 @@ public class Book {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private int id;
 
-    @NotBlank(message = "عنوان الكتاب مطلوب")
-    @Size(max = 200, message = "عنوان الكتاب أطول من المسموح")
-    @Column(nullable = false, length = 200)
+    @NotBlank(message = "Title is required")
+    @Size(max = 200, message = "Title must be at most 200 characters")
+    @Column(name = "title", nullable = false, length = 200)
     private String title;
 
-    @Size(max = 120, message = "اسم المؤلف أطول من المسموح")
-    @Column(length = 120)
+    @Size(max = 120, message = "Author must be at most 120 characters")
+    @Column(name = "author", length = 120)
     private String author;
 
-    @Size(max = 40, message = "رقم ISBN أطول من المسموح")
-    @Column(length = 40, unique = true)
+    @Size(max = 40, message = "ISBN must be at most 40 characters")
+    @Column(name = "isbn", length = 40, unique = true)
     private String isbn;
 
-    @Size(max = 60, message = "التصنيف أطول من المسموح")
-    @Column(length = 60)
+    @Size(max = 60, message = "Category must be at most 60 characters")
+    @Column(name = "category", length = 60)
     private String category;
 
-    @NotNull(message = "عدد النسخ مطلوب")
-    @Min(value = 0, message = "عدد النسخ لا يكون سالباً")
-    @Column(nullable = false)
+    @NotNull(message = "Total copies is required")
+    @Min(value = 0, message = "Total copies cannot be negative")
+    @Column(name = "total_copies", nullable = false)
     private Integer totalCopies = 0;
 
-    @NotNull
-    @Min(value = 0, message = "عدد النسخ المتاحة لا يكون سالباً")
-    @Column(nullable = false)
+    @NotNull(message = "Available copies is required")
+    @Min(value = 0, message = "Available copies cannot be negative")
+    @Column(name = "available_copies", nullable = false)
     private Integer availableCopies = 0;
 
     public Book() {
     }
 
-    public Long getId() {
+    public int getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(int id) {
         this.id = id;
     }
 

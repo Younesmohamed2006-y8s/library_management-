@@ -2,7 +2,7 @@
   <div class="toolbar">
     <div class="search">
       <select
-        aria-label="فلترة الإعارات"
+        aria-label="Filter loans"
         [value]="filter()"
         (change)="onFilterChange($any($event.target).value)"
       >
@@ -11,7 +11,7 @@
         }
       </select>
     </div>
-    <button type="button" class="btn primary" (click)="open()">+ إعارة كتاب</button>
+    <button type="button" class="btn primary" (click)="open()">+ New Loan</button>
   </div>
 
   <div class="table-wrap">
@@ -19,36 +19,36 @@
       <thead>
         <tr>
           <th class="col-id">#</th>
-          <th>الكتاب</th>
-          <th>العضو</th>
-          <th class="col-date">تاريخ الإعارة</th>
-          <th class="col-date">الاستحقاق</th>
-          <th class="col-date">الإرجاع</th>
-          <th>الحالة</th>
-          <th class="col-actions">إجراءات</th>
+          <th>Book</th>
+          <th>Member</th>
+          <th class="col-date">Loan Date</th>
+          <th class="col-date">Due Date</th>
+          <th class="col-date">Return Date</th>
+          <th>Status</th>
+          <th class="col-actions">Actions</th>
         </tr>
       </thead>
       <tbody>
         @for (loan of loans(); track loan.id) {
           <tr>
             <td class="col-id">{{ loan.id }}</td>
-            <td class="title-cell">{{ loan.book ? loan.book.title : '—' }}</td>
-            <td>{{ loan.member ? loan.member.name : '—' }}</td>
+            <td class="title-cell">{{ bookTitle(loan) }}</td>
+            <td>{{ memberName(loan) }}</td>
             <td class="col-date" dir="ltr">{{ loan.loanDate }}</td>
             <td class="col-date" dir="ltr">{{ loan.dueDate }}</td>
-            <td class="col-date" dir="ltr">{{ loan.returnDate || '—' }}</td>
+            <td class="col-date" dir="ltr">{{ loan.returnDate || '-' }}</td>
             <td>{{ status(loan) }}</td>
             <td>
               <div class="cell-actions">
                 @if (loan.returnDate) {
-                  <button type="button" class="btn ghost small" disabled>تم الإرجاع</button>
+                  <button type="button" class="btn ghost small" disabled>Returned</button>
                 } @else {
                   <button type="button" class="btn primary small" (click)="returnLoan(loan)">
-                    إرجاع
+                    Return
                   </button>
                 }
                 <button type="button" class="btn danger-ghost small" (click)="remove(loan)">
-                  حذف
+                  Delete
                 </button>
               </div>
             </td>
@@ -56,7 +56,7 @@
         } @empty {
           <tr>
             <td colspan="8" class="empty">
-              {{ loading() ? 'جارٍ التحميل…' : 'لا توجد عمليات إعارة.' }}
+              {{ loading() ? 'Loading...' : 'No loans found.' }}
             </td>
           </tr>
         }
@@ -75,23 +75,23 @@
       (click)="$event.stopPropagation()"
     >
       <div class="modal-head">
-        <h2 id="loan-form-title">إعارة كتاب</h2>
-        <button type="button" class="icon-btn" aria-label="إغلاق" (click)="close()">×</button>
+        <h2 id="loan-form-title">New Loan</h2>
+        <button type="button" class="icon-btn" aria-label="Close" (click)="close()">×</button>
       </div>
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
         <div class="modal-body">
           <div class="field">
-            <label for="loan-book">الكتاب</label>
+            <label for="loan-book">Book</label>
             <select id="loan-book" formControlName="bookId">
               @for (book of availableBooks(); track book.id) {
                 <option [ngValue]="book.id">
-                  {{ book.title }} — المتاح {{ book.availableCopies }} من {{ book.totalCopies }}
+                  {{ book.title }} ({{ book.availableCopies }} of {{ book.totalCopies }} available)
                 </option>
               }
             </select>
           </div>
           <div class="field">
-            <label for="loan-member">العضو</label>
+            <label for="loan-member">Member</label>
             <select id="loan-member" formControlName="memberId">
               @for (member of members(); track member.id) {
                 <option [ngValue]="member.id">{{ member.name }} ({{ member.email }})</option>
@@ -99,9 +99,9 @@
             </select>
           </div>
           <div class="field">
-            <label for="loan-due">تاريخ الاستحقاق</label>
+            <label for="loan-due">Due Date</label>
             <input id="loan-due" type="date" formControlName="dueDate" dir="ltr" />
-            <p class="hint">المدة الافتراضية أسبوعان من تاريخ اليوم</p>
+            <p class="hint">Defaults to 14 days from today</p>
           </div>
         </div>
         @if (formError()) {
@@ -109,9 +109,9 @@
         }
         <div class="modal-foot">
           <button type="submit" class="btn primary" [disabled]="saving()">
-            {{ saving() ? 'جارٍ الحفظ…' : 'حفظ' }}
+            {{ saving() ? 'Saving...' : 'Save' }}
           </button>
-          <button type="button" class="btn ghost" (click)="close()">إلغاء</button>
+          <button type="button" class="btn ghost" (click)="close()">Cancel</button>
         </div>
       </form>
     </div>

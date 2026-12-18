@@ -6,25 +6,17 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.library.management.model.Loan;
 
-public interface LoanRepository extends JpaRepository<Loan, Long> {
+public interface LoanRepository extends JpaRepository<Loan, Integer> {
 
     List<Loan> findAllByOrderByIdDesc();
 
-    List<Loan> findByMemberId(Long memberId);
+    List<Loan> findByBookId(int bookId);
 
-    List<Loan> findByMemberIdOrderByIdDesc(Long memberId);
+    List<Loan> findByMemberId(int memberId);
 
-    List<Loan> findByBookId(Long bookId);
+    List<Loan> findByBookIdAndReturnDateIsNull(int bookId);
 
-    List<Loan> findByBookIdAndReturnDateIsNull(Long bookId);
+    long countByBookIdAndReturnDateIsNull(int bookId);
 
-    long countByBookIdAndReturnDateIsNull(Long bookId);
-
-    long countByMemberIdAndReturnDateIsNull(Long memberId);
-
-    long countByBookId(Long bookId);
-
-    long countByMemberId(Long memberId);
-
-    long countByReturnDateIsNull();
+    long countByMemberIdAndReturnDateIsNull(int memberId);
 }

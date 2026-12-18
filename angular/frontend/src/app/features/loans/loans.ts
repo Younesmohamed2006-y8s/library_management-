@@ -9,10 +9,10 @@ import { Loan, LoanStatus } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 
 const FILTERS: { value: LoanStatus; label: string }[] = [
-  { value: 'all', label: 'كل الإعارات' },
-  { value: 'active', label: 'النشطة' },
-  { value: 'overdue', label: 'المتأخرة' },
-  { value: 'returned', label: 'المرتجعة' },
+  { value: 'all', label: 'All Loans' },
+  { value: 'active', label: 'Active' },
+  { value: 'overdue', label: 'Overdue' },
+  { value: 'returned', label: 'Returned' },
 ];
 
 @Component({
@@ -59,23 +59,32 @@ export class LoansComponent implements OnInit {
     void this.loader.run(this.library.loadLoans());
   }
 
-  /** حالة الإعارة اللي بتظهر في الجدول */
+  /** The loan stores bookId/memberId only; the names come from the loaded lists. */
+  bookTitle(loan: Loan): string {
+    return this.library.allBooks().find((book) => book.id === loan.bookId)?.title ?? '-';
+  }
+
+  memberName(loan: Loan): string {
+    return this.library.allMembers().find((member) => member.id === loan.memberId)?.name ?? '-';
+  }
+
+  /** Loan status shown in the table. */
   status(loan: Loan): string {
     if (loan.returnDate) {
-      return 'مرتجع';
+      return 'Returned';
     }
-    return loan.dueDate < todayIso() ? 'متأخر' : 'معار';
+    return loan.dueDate < todayIso() ? 'Overdue' : 'Borrowed';
   }
 
   open(): void {
     const books = this.availableBooks();
     const members = this.members();
     if (members.length === 0) {
-      this.toast.error('أضف عضواً أولاً قبل الإعارة');
+      this.toast.error('Add at least one member first');
       return;
     }
     if (books.length === 0) {
-      this.toast.error('لا توجد نسخ متاحة حالياً');
+      this.toast.error('There are no books with available copies');
       return;
     }
     this.formError.set(null);
@@ -106,7 +115,7 @@ export class LoansComponent implements OnInit {
         memberId: Number(value.memberId),
         dueDate: value.dueDate || null,
       });
-      this.toast.ok('تم تسجيل الإعارة');
+      this.toast.ok('Loan created successfully');
       this.close();
       await this.reload();
     } catch (error) {
@@ -119,7 +128,7 @@ export class LoansComponent implements OnInit {
   async returnLoan(loan: Loan): Promise<void> {
     try {
       await this.library.returnLoan(loan.id);
-      this.toast.ok('تم إرجاع الكتاب');
+      this.toast.ok('Book returned successfully');
       await this.reload();
     } catch (error) {
       this.toast.error((error as Error).message);
@@ -127,12 +136,12 @@ export class LoansComponent implements OnInit {
   }
 
   async remove(loan: Loan): Promise<void> {
-    if (!(await this.confirm.ask(`حذف سجل الإعارة رقم ${loan.id}؟`))) {
+    if (!(await this.confirm.ask(`Delete loan #${loan.id}?`))) {
       return;
     }
     try {
       await this.library.deleteLoan(loan.id);
-      this.toast.ok('تم حذف سجل الإعارة');
+      this.toast.ok('Loan deleted successfully');
       await this.reload();
     } catch (error) {
       this.toast.error((error as Error).message);
