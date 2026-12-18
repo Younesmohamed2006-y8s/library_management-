@@ -169,8 +169,11 @@ export function describeError(error: unknown): string {
     }
     const body = error.error as Partial<ApiError> | null;
     if (body && typeof body === 'object') {
-      if (body.fieldErrors) {
-        const details = Object.values(body.fieldErrors).join(', ');
+      if (Array.isArray(body.errors)) {
+        const details = body.errors
+          .map((item) => item?.defaultMessage)
+          .filter((text): text is string => !!text)
+          .join(', ');
         if (details) {
           return details;
         }

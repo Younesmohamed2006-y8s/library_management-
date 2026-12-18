@@ -77,10 +77,10 @@ library-management/
 │       ├── java/com/library/management/
 │       │   ├── LibraryApplication.java
 │       │   ├── config/              <- DataInitializer (sample data) + WebConfig (CORS)
-│       │   ├── controller/          <- BookController, MemberController, LoanController, GlobalExceptionHandler
-│       │   ├── model/               <- Book, Member, Loan, ApiError
+│       │   ├── controller/          <- BookController, MemberController, LoanController
+│       │   ├── model/               <- Book, Member, Loan
 │       │   ├── Repository/          <- BookRepository, MemberRepository, LoanRepository
-│       │   └── service/             <- BookService/Impl, MemberService/Impl, LoanService/Impl, ApiException
+│       │   └── service/             <- BookService/Impl, MemberService/Impl, LoanService/Impl
 │       └── resources/
 │           ├── application.properties
 │           └── static/              <- npm run build output
@@ -121,7 +121,7 @@ library-management/
 | `POST` | `/loan/return/{id}` | Return the book |
 | `DELETE` | `/loan/delete/{id}` | Delete a loan record |
 
-Rules: ISBN is unique, member email is unique, copies cannot drop below the number of borrowed copies, and any error returns JSON with an English `message` (plus `fieldErrors` for validation errors).
+Rules: ISBN is unique, member email is unique, and copies cannot drop below the number of borrowed copies. Errors return the right HTTP status (400, 404, 409) with an English `message`; validation errors list the field messages in `errors`.
 
 ## Database
 

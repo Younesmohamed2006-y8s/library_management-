@@ -2,9 +2,11 @@ package com.library.management.service;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.library.management.Repository.LoanRepository;
 import com.library.management.Repository.MemberRepository;
@@ -38,7 +40,7 @@ public class MemberServiceImpl implements MemberService {
     @Transactional(readOnly = true)
     public Member getMemberById(int id) {
         return memberRepository.findById(id)
-                .orElseThrow(() -> ApiException.notFound("Member not found with id: " + id));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Member not found with id: " + id));
     }
 
     @Override
@@ -61,7 +63,7 @@ public class MemberServiceImpl implements MemberService {
     public void deleteMember(int id) {
         Member member = getMemberById(id);
         if (loanRepository.countByMemberIdAndReturnDateIsNull(id) > 0) {
-            throw ApiException.conflict(
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Cannot delete member \"" + member.getName() + "\" because they have active loans");
         }
         loanRepository.deleteAll(loanRepository.findByMemberId(id));
@@ -77,7 +79,7 @@ public class MemberServiceImpl implements MemberService {
     private void checkEmail(int currentId, String email) {
         memberRepository.findByEmailIgnoreCase(email).ifPresent(existing -> {
             if (existing.getId() != currentId) {
-                throw ApiException.conflict("Email already exists: " + email);
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists: " + email);
             }
         });
     }

@@ -2,9 +2,11 @@ package com.library.management.service;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.library.management.Repository.BookRepository;
 import com.library.management.Repository.LoanRepository;
@@ -38,7 +40,7 @@ public class BookServiceImpl implements BookService {
     @Transactional(readOnly = true)
     public Book getBookById(int id) {
         return bookRepository.findById(id)
-                .orElseThrow(() -> ApiException.notFound("Book not found with id: " + id));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Book not found with id: " + id));
     }
 
     @Override
@@ -59,7 +61,7 @@ public class BookServiceImpl implements BookService {
         apply(book, input);
         int total = input.getTotalCopies() == null ? book.getTotalCopies() : input.getTotalCopies();
         if (total < borrowed) {
-            throw ApiException.badRequest(
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Total copies (" + total + ") cannot be less than borrowed copies (" + borrowed + ")");
         }
         book.setTotalCopies(total);
@@ -72,7 +74,7 @@ public class BookServiceImpl implements BookService {
     public void deleteBook(int id) {
         Book book = getBookById(id);
         if (loanRepository.countByBookIdAndReturnDateIsNull(id) > 0) {
-            throw ApiException.conflict(
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Cannot delete book \"" + book.getTitle() + "\" because it has active loans");
         }
         loanRepository.deleteAll(loanRepository.findByBookId(id));
@@ -92,7 +94,7 @@ public class BookServiceImpl implements BookService {
         }
         bookRepository.findByIsbnIgnoreCase(isbn).ifPresent(existing -> {
             if (existing.getId() != currentId) {
-                throw ApiException.conflict("ISBN already exists: " + isbn);
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "ISBN already exists: " + isbn);
             }
         });
     }

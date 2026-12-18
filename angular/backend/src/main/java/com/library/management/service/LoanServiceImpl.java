@@ -4,8 +4,10 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.library.management.Repository.BookRepository;
 import com.library.management.Repository.LoanRepository;
@@ -60,31 +62,34 @@ public class LoanServiceImpl implements LoanService {
     @Transactional(readOnly = true)
     public Loan getLoanById(int id) {
         return loanRepository.findById(id)
-                .orElseThrow(() -> ApiException.notFound("Loan not found with id: " + id));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Loan not found with id: " + id));
     }
 
     @Override
     public Loan createLoan(Loan request) {
         if (request.getBookId() <= 0) {
-            throw ApiException.badRequest("Book id is required");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Book id is required");
         }
         if (request.getMemberId() <= 0) {
-            throw ApiException.badRequest("Member id is required");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Member id is required");
         }
 
         Book book = bookRepository.findById(request.getBookId())
-                .orElseThrow(() -> ApiException.notFound("Book not found with id: " + request.getBookId()));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Book not found with id: " + request.getBookId()));
         Member member = memberRepository.findById(request.getMemberId())
-                .orElseThrow(() -> ApiException.notFound("Member not found with id: " + request.getMemberId()));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Member not found with id: " + request.getMemberId()));
 
         if (book.getAvailableCopies() == null || book.getAvailableCopies() <= 0) {
-            throw ApiException.conflict("No available copies for book \"" + book.getTitle() + "\"");
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "No available copies for book \"" + book.getTitle() + "\"");
         }
 
         LocalDate today = LocalDate.now();
         LocalDate dueDate = request.getDueDate() == null ? today.plusDays(DEFAULT_LOAN_DAYS) : request.getDueDate();
         if (dueDate.isBefore(today)) {
-            throw ApiException.badRequest("Due date cannot be before today");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Due date cannot be before today");
         }
 
         book.setAvailableCopies(book.getAvailableCopies() - 1);
@@ -102,13 +107,15 @@ public class LoanServiceImpl implements LoanService {
     public Loan returnLoan(int id) {
         Loan loan = getLoanById(id);
         if (loan.getReturnDate() != null) {
-            throw ApiException.conflict("This loan is already returned on " + loan.getReturnDate());
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "This loan is already returned on " + loan.getReturnDate());
         }
 
         loan.setReturnDate(LocalDate.now());
 
         Book book = bookRepository.findById(loan.getBookId())
-                .orElseThrow(() -> ApiException.notFound("Book not found with id: " + loan.getBookId()));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Book not found with id: " + loan.getBookId()));
         int total = book.getTotalCopies() == null ? 0 : book.getTotalCopies();
         int available = book.getAvailableCopies() == null ? 0 : book.getAvailableCopies();
         book.setAvailableCopies(Math.min(total, available + 1));
@@ -122,7 +129,8 @@ public class LoanServiceImpl implements LoanService {
         Loan loan = getLoanById(id);
         if (loan.getReturnDate() == null) {
             Book book = bookRepository.findById(loan.getBookId())
-                    .orElseThrow(() -> ApiException.notFound("Book not found with id: " + loan.getBookId()));
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                            "Book not found with id: " + loan.getBookId()));
             int total = book.getTotalCopies() == null ? 0 : book.getTotalCopies();
             int available = book.getAvailableCopies() == null ? 0 : book.getAvailableCopies();
             book.setAvailableCopies(Math.min(total, available + 1));

@@ -54,12 +54,12 @@ export interface Stats {
   overdue: number;
 }
 
-/** Error body returned by the backend GlobalExceptionHandler. */
+/** Error response returned by Spring Boot's default error handler. */
 export interface ApiError {
   timestamp: string;
   status: number;
   error: string;
-  message: string;
+  message?: string;
   path: string;
-  fieldErrors?: Record<string, string>;
+  errors?: { defaultMessage?: string }[];
 }
