@@ -54,8 +54,10 @@ public class MemberServiceImpl implements MemberService {
     @Override
     public Member updateMember(int id, Member input) {
         Member member = getMemberById(id);
+        // Check the unique email before changing the managed entity so the
+        // duplicate check is not skipped by an early Hibernate flush.
+        checkEmail(id, normalizeEmail(input.getEmail()));
         apply(member, input);
-        checkEmail(id, member.getEmail());
         return memberRepository.save(member);
     }
 
@@ -72,8 +74,12 @@ public class MemberServiceImpl implements MemberService {
 
     private void apply(Member target, Member input) {
         target.setName(input.getName() == null ? null : input.getName().trim());
-        target.setEmail(input.getEmail() == null ? null : input.getEmail().trim().toLowerCase());
+        target.setEmail(normalizeEmail(input.getEmail()));
         target.setPhone(StringUtils.hasText(input.getPhone()) ? input.getPhone().trim() : null);
+    }
+
+    private String normalizeEmail(String email) {
+        return email == null ? null : email.trim().toLowerCase();
     }
 
     private void checkEmail(int currentId, String email) {

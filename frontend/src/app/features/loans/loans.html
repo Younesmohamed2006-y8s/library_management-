@@ -101,7 +101,11 @@
           <div class="field">
             <label for="loan-due">Due Date</label>
             <input id="loan-due" type="date" formControlName="dueDate" dir="ltr" />
-            <p class="hint">Defaults to 14 days from today</p>
+            @if (form.controls.dueDate.touched && form.controls.dueDate.hasError('required')) {
+              <p class="hint error-hint">Due date is required</p>
+            } @else {
+              <p class="hint">Defaults to 14 days from today</p>
+            }
           </div>
         </div>
         @if (formError()) {

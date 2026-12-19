@@ -72,6 +72,8 @@
             <input id="member-name" type="text" formControlName="name" placeholder="Full name" />
             @if (form.controls.name.touched && form.controls.name.hasError('required')) {
               <p class="hint error-hint">Name is required</p>
+            } @else if (form.controls.name.touched && form.controls.name.hasError('maxlength')) {
+              <p class="hint error-hint">Name must be at most 120 characters</p>
             }
           </div>
           <div class="field">
@@ -87,6 +89,8 @@
               <p class="hint error-hint">Email is required</p>
             } @else if (form.controls.email.touched && form.controls.email.hasError('email')) {
               <p class="hint error-hint">Email format is not valid</p>
+            } @else if (form.controls.email.touched && form.controls.email.hasError('maxlength')) {
+              <p class="hint error-hint">Email must be at most 160 characters</p>
             }
           </div>
           <div class="field">
@@ -98,6 +102,9 @@
               placeholder="01000000000"
               dir="ltr"
             />
+            @if (form.controls.phone.touched && form.controls.phone.hasError('maxlength')) {
+              <p class="hint error-hint">Phone must be at most 30 characters</p>
+            }
           </div>
         </div>
         @if (formError()) {

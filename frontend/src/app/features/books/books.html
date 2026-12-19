@@ -83,11 +83,16 @@
             />
             @if (form.controls.title.touched && form.controls.title.hasError('required')) {
               <p class="hint error-hint">Title is required</p>
+            } @else if (form.controls.title.touched && form.controls.title.hasError('maxlength')) {
+              <p class="hint error-hint">Title must be at most 200 characters</p>
             }
           </div>
           <div class="field">
             <label for="book-author">Author</label>
             <input id="book-author" type="text" formControlName="author" placeholder="Author name" />
+            @if (form.controls.author.touched && form.controls.author.hasError('maxlength')) {
+              <p class="hint error-hint">Author must be at most 120 characters</p>
+            }
           </div>
           <div class="field">
             <label for="book-isbn">ISBN</label>
@@ -98,6 +103,9 @@
               placeholder="9780132350884"
               dir="ltr"
             />
+            @if (form.controls.isbn.touched && form.controls.isbn.hasError('maxlength')) {
+              <p class="hint error-hint">ISBN must be at most 40 characters</p>
+            }
           </div>
           <div class="field">
             <label for="book-category">Category</label>
@@ -107,10 +115,18 @@
               formControlName="category"
               placeholder="e.g. Programming"
             />
+            @if (form.controls.category.touched && form.controls.category.hasError('maxlength')) {
+              <p class="hint error-hint">Category must be at most 60 characters</p>
+            }
           </div>
           <div class="field">
             <label for="book-copies">Total Copies</label>
             <input id="book-copies" type="number" min="0" step="1" formControlName="totalCopies" />
+            @if (form.controls.totalCopies.touched && form.controls.totalCopies.hasError('required')) {
+              <p class="hint error-hint">Total copies is required</p>
+            } @else if (form.controls.totalCopies.touched && form.controls.totalCopies.hasError('min')) {
+              <p class="hint error-hint">Total copies cannot be negative</p>
+            }
             @if (editing(); as book) {
               <p class="hint">Borrowed copies: {{ borrowedCopies(book) }}</p>
             } @else {

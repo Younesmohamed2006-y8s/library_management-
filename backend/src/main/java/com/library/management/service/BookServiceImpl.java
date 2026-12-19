@@ -58,15 +58,17 @@ public class BookServiceImpl implements BookService {
     public Book updateBook(int id, Book input) {
         Book book = getBookById(id);
         int borrowed = book.getTotalCopies() - book.getAvailableCopies();
-        apply(book, input);
         int total = input.getTotalCopies() == null ? book.getTotalCopies() : input.getTotalCopies();
         if (total < borrowed) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Total copies (" + total + ") cannot be less than borrowed copies (" + borrowed + ")");
         }
+        // Check the unique ISBN before changing the managed entity so the
+        // duplicate check is not skipped by an early Hibernate flush.
+        checkIsbn(id, trimToNull(input.getIsbn()));
+        apply(book, input);
         book.setTotalCopies(total);
         book.setAvailableCopies(total - borrowed);
-        checkIsbn(id, book.getIsbn());
         return bookRepository.save(book);
     }
 

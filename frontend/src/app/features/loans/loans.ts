@@ -115,6 +115,8 @@ export class LoansComponent implements OnInit {
         memberId: Number(value.memberId),
         dueDate: value.dueDate || null,
       });
+      // Show all loans so the newly created loan is visible even if a filter was active.
+      this.library.loansFilter.set('all');
       this.toast.ok('Loan created successfully');
       this.close();
       await this.reload();

@@ -71,6 +71,7 @@ export class MembersComponent implements OnInit {
   }
 
   async submit(): Promise<void> {
+    this.trimFields();
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -90,6 +91,9 @@ export class MembersComponent implements OnInit {
         this.toast.ok('Member updated successfully');
       } else {
         await this.library.createMember(payload);
+        // Clear any active search so the newly added member is visible in the table.
+        this.library.membersQuery.set('');
+        this.searchValue.set('');
         this.toast.ok('Member added successfully');
       }
       this.close();
@@ -98,6 +102,17 @@ export class MembersComponent implements OnInit {
       this.formError.set((error as Error).message);
     } finally {
       this.saving.set(false);
+    }
+  }
+
+  /** Removes surrounding spaces before validation so valid data is not rejected. */
+  private trimFields(): void {
+    for (const key of ['name', 'email', 'phone'] as const) {
+      const control = this.form.controls[key];
+      const value = control.value.trim();
+      if (value !== control.value) {
+        control.setValue(value);
+      }
     }
   }
 

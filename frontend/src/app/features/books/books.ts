@@ -79,6 +79,7 @@ export class BooksComponent implements OnInit {
   }
 
   async submit(): Promise<void> {
+    this.trimFields();
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -100,6 +101,9 @@ export class BooksComponent implements OnInit {
         this.toast.ok('Book updated successfully');
       } else {
         await this.library.createBook(payload);
+        // Clear any active search so the newly added book is visible in the table.
+        this.library.booksQuery.set('');
+        this.searchValue.set('');
         this.toast.ok('Book added successfully');
       }
       this.close();
@@ -108,6 +112,17 @@ export class BooksComponent implements OnInit {
       this.formError.set((error as Error).message);
     } finally {
       this.saving.set(false);
+    }
+  }
+
+  /** Removes surrounding spaces before validation so valid data is not rejected. */
+  private trimFields(): void {
+    for (const key of ['title', 'author', 'isbn', 'category'] as const) {
+      const control = this.form.controls[key];
+      const value = control.value.trim();
+      if (value !== control.value) {
+        control.setValue(value);
+      }
     }
   }
 
